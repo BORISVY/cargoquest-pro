@@ -14,16 +14,234 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      audit_log: {
+        Row: {
+          acao: string
+          created_at: string
+          detalhes: string | null
+          entidade: string | null
+          id: string
+          user_id: string | null
+          user_nome: string | null
+        }
+        Insert: {
+          acao: string
+          created_at?: string
+          detalhes?: string | null
+          entidade?: string | null
+          id?: string
+          user_id?: string | null
+          user_nome?: string | null
+        }
+        Update: {
+          acao?: string
+          created_at?: string
+          detalhes?: string | null
+          entidade?: string | null
+          id?: string
+          user_id?: string | null
+          user_nome?: string | null
+        }
+        Relationships: []
+      }
+      carga_history: {
+        Row: {
+          acao: string
+          alteracao: string
+          carga_id: string
+          created_at: string
+          id: string
+          user_id: string | null
+          user_nome: string | null
+        }
+        Insert: {
+          acao: string
+          alteracao: string
+          carga_id: string
+          created_at?: string
+          id?: string
+          user_id?: string | null
+          user_nome?: string | null
+        }
+        Update: {
+          acao?: string
+          alteracao?: string
+          carga_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string | null
+          user_nome?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "carga_history_carga_id_fkey"
+            columns: ["carga_id"]
+            isOneToOne: false
+            referencedRelation: "cargas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cargas: {
+        Row: {
+          agendamentos: string | null
+          cidade_destino: string | null
+          created_at: string
+          created_by: string | null
+          data_efetiva: string | null
+          data_programada: string
+          estado_destino: string
+          id: string
+          metros_cubicos: number
+          motorista: string
+          numero: string
+          observacoes: string | null
+          percentual: number
+          status: Database["public"]["Enums"]["carga_status"]
+          updated_at: string
+          valor: number
+        }
+        Insert: {
+          agendamentos?: string | null
+          cidade_destino?: string | null
+          created_at?: string
+          created_by?: string | null
+          data_efetiva?: string | null
+          data_programada: string
+          estado_destino: string
+          id?: string
+          metros_cubicos?: number
+          motorista: string
+          numero: string
+          observacoes?: string | null
+          percentual?: number
+          status?: Database["public"]["Enums"]["carga_status"]
+          updated_at?: string
+          valor?: number
+        }
+        Update: {
+          agendamentos?: string | null
+          cidade_destino?: string | null
+          created_at?: string
+          created_by?: string | null
+          data_efetiva?: string | null
+          data_programada?: string
+          estado_destino?: string
+          id?: string
+          metros_cubicos?: number
+          motorista?: string
+          numero?: string
+          observacoes?: string | null
+          percentual?: number
+          status?: Database["public"]["Enums"]["carga_status"]
+          updated_at?: string
+          valor?: number
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          created_at: string
+          id: string
+          lida: boolean
+          mensagem: string
+          para_admin: boolean
+          para_user: string | null
+          payload: Json | null
+          tipo: string
+          titulo: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          lida?: boolean
+          mensagem: string
+          para_admin?: boolean
+          para_user?: string | null
+          payload?: Json | null
+          tipo: string
+          titulo: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          lida?: boolean
+          mensagem?: string
+          para_admin?: boolean
+          para_user?: string | null
+          payload?: Json | null
+          tipo?: string
+          titulo?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          nome: string
+          status: Database["public"]["Enums"]["user_status"]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id: string
+          nome: string
+          status?: Database["public"]["Enums"]["user_status"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          nome?: string
+          status?: Database["public"]["Enums"]["user_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      can_edit_cargas: { Args: { _user_id: string }; Returns: boolean }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_aprovado: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "especial" | "padrao"
+      carga_status: "aberta" | "fechada"
+      user_status: "pendente" | "aprovado" | "rejeitado"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +368,10 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "especial", "padrao"],
+      carga_status: ["aberta", "fechada"],
+      user_status: ["pendente", "aprovado", "rejeitado"],
+    },
   },
 } as const
