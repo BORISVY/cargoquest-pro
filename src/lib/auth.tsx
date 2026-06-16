@@ -84,6 +84,8 @@ export function useAuth(): AuthState {
     isAdmin,
     canEditCargas,
     canSeeValor,
-    refresh: async () => user && setProfile(await fetchProfile(user.id)),
+    refresh: async () => {
+      if (user) setProfile(await fetchProfile(user.id));
+    },
   };
 }
