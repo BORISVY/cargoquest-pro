@@ -5,12 +5,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Slider } from "@/components/ui/slider";
-import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ESTADOS_BR } from "@/lib/format";
 import type { AppProfile } from "@/lib/auth";
+import { CidadeAutocomplete } from "@/components/cidade-autocomplete";
+import { MotoristaAutocomplete, refreshMotoristas } from "@/components/motorista-autocomplete";
 
 export interface Carga {
   id: string;
@@ -37,7 +36,7 @@ interface Props {
 }
 
 const empty: Omit<Carga, "id"> = {
-  numero: "", estado_destino: "SP", cidade_destino: "", motorista: "",
+  numero: "", estado_destino: "", cidade_destino: "", motorista: "",
   data_programada: new Date().toISOString().slice(0,10),
   data_efetiva: null, status: "aberta", percentual: 0,
   metros_cubicos: 0, valor: 0, observacoes: "", agendamentos: "",
@@ -49,32 +48,50 @@ export function CargaDialog({ open, onOpenChange, carga, profile, onSaved }: Pro
   const canSeeValor = profile.role === "admin" || profile.role === "especial";
 
   useEffect(() => {
+    if (!open) return;
     if (carga) {
       const { id: _id, ...rest } = carga;
       setForm({ ...rest, cidade_destino: rest.cidade_destino ?? "", observacoes: rest.observacoes ?? "", agendamentos: rest.agendamentos ?? "" });
     } else {
       setForm(empty);
     }
-  }, [carga, open]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [carga?.id, open]);
+
+  const tryClose = (v: boolean) => {
+    if (!v) {
+      if (!confirm("Descartar as alterações e fechar?")) return;
+    }
+    onOpenChange(v);
+  };
 
   const save = async () => {
     if (!form.numero.trim() || !form.motorista.trim()) {
       toast.error("Número e motorista são obrigatórios"); return;
     }
+    if (!form.cidade_destino?.trim() || !form.estado_destino.trim()) {
+      toast.error("Informe a cidade de destino"); return;
+    }
     setSaving(true);
     const payload = {
-      ...form,
+      numero: form.numero,
+      estado_destino: form.estado_destino,
       cidade_destino: form.cidade_destino || null,
+      motorista: form.motorista.trim(),
+      data_programada: form.data_programada,
       data_efetiva: form.data_efetiva || null,
+      status: form.status,
+      percentual: 0,
+      metros_cubicos: form.metros_cubicos,
       observacoes: form.observacoes || null,
       agendamentos: form.agendamentos || null,
       valor: canSeeValor ? form.valor : (carga?.valor ?? 0),
     };
 
     if (carga) {
-      // diff history
       const changes: string[] = [];
       (Object.keys(payload) as (keyof typeof payload)[]).forEach(k => {
+        if (k === "percentual") return;
         const oldV = (carga as any)[k];
         const newV = (payload as any)[k];
         if (String(oldV ?? "") !== String(newV ?? "")) {
@@ -112,17 +129,22 @@ export function CargaDialog({ open, onOpenChange, carga, profile, onSaved }: Pro
       });
       toast.success("Carga criada");
     }
+    refreshMotoristas();
     setSaving(false);
     onOpenChange(false);
     onSaved();
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+    <Dialog open={open} onOpenChange={tryClose}>
+      <DialogContent
+        className="max-w-2xl max-h-[90vh] overflow-y-auto"
+        onInteractOutside={(e) => e.preventDefault()}
+        onEscapeKeyDown={(e) => e.preventDefault()}
+      >
         <DialogHeader>
           <DialogTitle>{carga ? `Editar carga ${carga.numero}` : "Nova carga"}</DialogTitle>
-          <DialogDescription>Preencha os dados da viagem</DialogDescription>
+          <DialogDescription>Preencha os dados da viagem. O card só fecha ao salvar ou cancelar.</DialogDescription>
         </DialogHeader>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -140,20 +162,17 @@ export function CargaDialog({ open, onOpenChange, carga, profile, onSaved }: Pro
               </SelectContent>
             </Select>
           </div>
-          <div>
-            <Label>Estado Destino *</Label>
-            <Select value={form.estado_destino} onValueChange={v => setForm({ ...form, estado_destino: v })}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>{ESTADOS_BR.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label>Cidade Destino</Label>
-            <Input value={form.cidade_destino ?? ""} onChange={e => setForm({ ...form, cidade_destino: e.target.value })} />
+          <div className="sm:col-span-2">
+            <Label>Cidade Destino * <span className="text-xs text-muted-foreground font-normal">(o estado é preenchido automaticamente)</span></Label>
+            <CidadeAutocomplete
+              value={form.cidade_destino ?? ""}
+              uf={form.estado_destino}
+              onChange={(cidade, uf) => setForm({ ...form, cidade_destino: cidade, estado_destino: uf || form.estado_destino })}
+            />
           </div>
           <div className="sm:col-span-2">
             <Label>Motorista *</Label>
-            <Input value={form.motorista} onChange={e => setForm({ ...form, motorista: e.target.value })} />
+            <MotoristaAutocomplete value={form.motorista} onChange={(v) => setForm({ ...form, motorista: v })} />
           </div>
           <div>
             <Label>Data Programada *</Label>
@@ -162,12 +181,6 @@ export function CargaDialog({ open, onOpenChange, carga, profile, onSaved }: Pro
           <div>
             <Label>Data Efetiva</Label>
             <Input type="date" value={form.data_efetiva ?? ""} onChange={e => setForm({ ...form, data_efetiva: e.target.value || null })} />
-          </div>
-          <div className="sm:col-span-2">
-            <Label>Percentual de Completação: {form.percentual}%</Label>
-            <Slider value={[form.percentual]} min={0} max={100} step={25}
-              onValueChange={([v]) => setForm({ ...form, percentual: v })} className="my-3" />
-            <Progress value={form.percentual} />
           </div>
           <div>
             <Label>m³</Label>
@@ -191,7 +204,7 @@ export function CargaDialog({ open, onOpenChange, carga, profile, onSaved }: Pro
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
+          <Button variant="outline" onClick={() => tryClose(false)}>Cancelar</Button>
           <Button onClick={save} disabled={saving}>{saving ? "Salvando..." : "Salvar"}</Button>
         </DialogFooter>
       </DialogContent>

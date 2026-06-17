@@ -4,7 +4,7 @@ import { useAuth } from "@/lib/auth";
 import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Loader2 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/app")({
@@ -15,6 +15,7 @@ export const Route = createFileRoute("/app")({
 function AppLayout() {
   const navigate = useNavigate();
   const { user, profile, loading } = useAuth();
+  const qc = useQueryClient();
 
   useEffect(() => {
     if (!loading && !user) navigate({ to: "/auth", replace: true });
@@ -37,8 +38,20 @@ function AppLayout() {
       const { count } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("lida", false);
       return count ?? 0;
     },
-    refetchInterval: 30000,
+    refetchInterval: 15000,
   });
+
+  // Realtime no contador de notificações
+  useEffect(() => {
+    if (!profile) return;
+    const ch = supabase
+      .channel("notif-badge")
+      .on("postgres_changes", { event: "*", schema: "public", table: "notifications" }, () => {
+        qc.invalidateQueries({ queryKey: ["notif-count"] });
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [profile, qc]);
 
   if (loading || !profile) {
     return (
