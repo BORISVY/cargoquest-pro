@@ -7,15 +7,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Plus, MoreVertical, Pencil, Trash2, Download, FileText, Search, ArrowUpDown, History } from "lucide-react";
+import { Plus, MoreVertical, Pencil, Trash2, Download, FileText, Search, ArrowUpDown, History, Printer } from "lucide-react";
 import { CargaDialog, type Carga } from "@/components/carga-dialog";
 import { fmtBRL, fmtNum, fmtDate, ESTADOS_BR } from "@/lib/format";
 import { toast } from "sonner";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 export const Route = createFileRoute("/app/cargas")({
   head: () => ({ meta: [{ title: "Cargas — Gestão" }] }),
@@ -23,12 +24,14 @@ export const Route = createFileRoute("/app/cargas")({
 });
 
 type SortKey = "numero" | "data_programada" | "motorista" | "estado_destino" | "valor";
+type ReportSort = "numero" | "data_programada";
+type ReportFormat = "pdf" | "excel" | "print";
 
 function CargasPage() {
   const { profile, canEditCargas, canSeeValor } = useAuth();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Carga | null>(null);
-  const [statusFilter, setStatusFilter] = useState<"aberta" | "fechada" | "todas">("aberta");
+  const [statusFilter, setStatusFilter] = useState<"aberta" | "fechada" | "todas">("todas");
   const [search, setSearch] = useState("");
   const [motoristaF, setMotoristaF] = useState("");
   const [estadoF, setEstadoF] = useState<string>("todos");
@@ -36,10 +39,11 @@ function CargasPage() {
   const [periodoFim, setPeriodoFim] = useState("");
   const [valorMin, setValorMin] = useState("");
   const [valorMax, setValorMax] = useState("");
-  const [pctMin, setPctMin] = useState("");
   const [sortBy, setSortBy] = useState<SortKey>("data_programada");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const [historyOpen, setHistoryOpen] = useState<Carga | null>(null);
+  const [reportOpen, setReportOpen] = useState<ReportFormat | null>(null);
+  const [reportSort, setReportSort] = useState<ReportSort>("data_programada");
 
   const { data: cargas = [], refetch, isLoading } = useQuery({
     queryKey: ["cargas"],
@@ -55,7 +59,7 @@ function CargasPage() {
     if (statusFilter !== "todas") arr = arr.filter(c => c.status === statusFilter);
     if (search) {
       const s = search.toLowerCase();
-      arr = arr.filter(c => c.numero.toLowerCase().includes(s) || c.motorista.toLowerCase().includes(s) || c.estado_destino.toLowerCase().includes(s));
+      arr = arr.filter(c => c.numero.toLowerCase().includes(s) || c.motorista.toLowerCase().includes(s) || c.estado_destino.toLowerCase().includes(s) || (c.cidade_destino ?? "").toLowerCase().includes(s));
     }
     if (motoristaF) arr = arr.filter(c => c.motorista.toLowerCase().includes(motoristaF.toLowerCase()));
     if (estadoF !== "todos") arr = arr.filter(c => c.estado_destino === estadoF);
@@ -63,14 +67,13 @@ function CargasPage() {
     if (periodoFim) arr = arr.filter(c => c.data_programada <= periodoFim);
     if (valorMin) arr = arr.filter(c => c.valor >= Number(valorMin));
     if (valorMax) arr = arr.filter(c => c.valor <= Number(valorMax));
-    if (pctMin) arr = arr.filter(c => c.percentual >= Number(pctMin));
     arr.sort((a, b) => {
       const av: any = a[sortBy]; const bv: any = b[sortBy];
       const r = av > bv ? 1 : av < bv ? -1 : 0;
       return sortDir === "asc" ? r : -r;
     });
     return arr;
-  }, [cargas, statusFilter, search, motoristaF, estadoF, periodoIni, periodoFim, valorMin, valorMax, pctMin, sortBy, sortDir]);
+  }, [cargas, statusFilter, search, motoristaF, estadoF, periodoIni, periodoFim, valorMin, valorMax, sortBy, sortDir]);
 
   const openNew = () => { setEditing(null); setDialogOpen(true); };
   const openEdit = (c: Carga) => { setEditing(c); setDialogOpen(true); };
@@ -87,34 +90,72 @@ function CargasPage() {
     refetch();
   };
 
-  const exportXlsx = async () => {
-    const XLSX = await import("xlsx");
-    const rows = filtered.map(c => ({
-      Numero: c.numero, Estado: c.estado_destino, Cidade: c.cidade_destino ?? "",
-      Motorista: c.motorista, Status: c.status, Percentual: c.percentual + "%",
-      "m³": c.metros_cubicos, ...(canSeeValor ? { Valor: c.valor } : {}),
-      "Data Programada": c.data_programada, "Data Efetiva": c.data_efetiva ?? "",
-      Observacoes: c.observacoes ?? "", Agendamentos: c.agendamentos ?? "",
-    }));
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Cargas");
-    XLSX.writeFile(wb, `cargas-${new Date().toISOString().slice(0,10)}.xlsx`);
+  const reportData = () => {
+    const sorted = [...filtered].sort((a, b) => {
+      if (reportSort === "numero") return a.numero.localeCompare(b.numero, "pt-BR", { numeric: true });
+      return a.data_programada.localeCompare(b.data_programada);
+    });
+    const dates = sorted.map(c => c.data_programada).filter(Boolean).sort();
+    const periodo = dates.length
+      ? `${fmtDate(dates[0])} a ${fmtDate(dates[dates.length - 1])}`
+      : "—";
+    return { sorted, periodo };
   };
 
-  const exportPdf = async () => {
-    const { default: jsPDF } = await import("jspdf");
-    const autoTable = (await import("jspdf-autotable")).default;
-    const doc = new jsPDF({ orientation: "landscape" });
-    doc.setFontSize(14); doc.text("Relatório de Cargas", 14, 14);
-    doc.setFontSize(9); doc.text(`Gerado em ${new Date().toLocaleString("pt-BR")} · ${filtered.length} registros`, 14, 20);
-    const head = [["Número", "Estado", "Motorista", "Status", "%", "m³", ...(canSeeValor ? ["Valor"] : []), "Programada"]];
-    const body = filtered.map(c => [
-      c.numero, c.estado_destino, c.motorista, c.status, c.percentual + "%",
-      fmtNum(c.metros_cubicos), ...(canSeeValor ? [fmtBRL(c.valor)] : []), fmtDate(c.data_programada),
-    ]);
-    autoTable(doc, { head, body, startY: 26, styles: { fontSize: 8 }, headStyles: { fillColor: [19, 49, 92] } });
-    doc.save(`cargas-${new Date().toISOString().slice(0,10)}.pdf`);
+  const runReport = async (fmt: ReportFormat) => {
+    const { sorted, periodo } = reportData();
+    if (fmt === "excel") {
+      const XLSX = await import("xlsx");
+      const rows = sorted.map(c => ({
+        Numero: c.numero, Estado: c.estado_destino, Cidade: c.cidade_destino ?? "",
+        Motorista: c.motorista, Status: c.status,
+        "m³": c.metros_cubicos, ...(canSeeValor ? { Valor: c.valor } : {}),
+        "Data Programada": c.data_programada, "Data Efetiva": c.data_efetiva ?? "",
+        Observacoes: c.observacoes ?? "", Agendamentos: c.agendamentos ?? "",
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Cargas");
+      XLSX.writeFile(wb, `cargas-${new Date().toISOString().slice(0,10)}.xlsx`);
+    } else if (fmt === "pdf" || fmt === "print") {
+      const { default: jsPDF } = await import("jspdf");
+      const autoTable = (await import("jspdf-autotable")).default;
+      const doc = new jsPDF({ orientation: "landscape" });
+      doc.setFontSize(14); doc.text("Relatório de Cargas", 14, 14);
+      doc.setFontSize(9);
+      doc.text(`Período: ${periodo}`, 14, 20);
+      doc.text(`Gerado em ${new Date().toLocaleString("pt-BR")} · ${sorted.length} registros · Ordenado por ${reportSort === "numero" ? "número da carga" : "data da carga"}`, 14, 25);
+      const head = [["Número", "Cidade/UF", "Motorista", "Status", "m³", ...(canSeeValor ? ["Valor"] : []), "Programada", "Efetiva"]];
+      const body = sorted.map(c => [
+        c.numero,
+        c.cidade_destino ? `${c.cidade_destino}/${c.estado_destino}` : c.estado_destino,
+        c.motorista, c.status,
+        fmtNum(c.metros_cubicos),
+        ...(canSeeValor ? [fmtBRL(c.valor)] : []),
+        fmtDate(c.data_programada),
+        c.data_efetiva ? fmtDate(c.data_efetiva) : "—",
+      ]);
+      autoTable(doc, {
+        head, body, startY: 30,
+        styles: { fontSize: 8, lineColor: [0,0,0], lineWidth: 0.2 },
+        headStyles: { fillColor: [19, 49, 92], textColor: 255, lineColor: [0,0,0], lineWidth: 0.2 },
+        bodyStyles: { lineColor: [0,0,0], lineWidth: 0.2 },
+        theme: "grid",
+      });
+      if (fmt === "print") {
+        const blob = doc.output("blob");
+        const url = URL.createObjectURL(blob);
+        const w = window.open(url);
+        if (w) {
+          w.addEventListener("load", () => { try { w.print(); } catch {} });
+        } else {
+          toast.error("Permita pop-ups para imprimir.");
+        }
+      } else {
+        doc.save(`cargas-${new Date().toISOString().slice(0,10)}.pdf`);
+      }
+    }
+    setReportOpen(null);
   };
 
   const toggleSort = (k: SortKey) => {
@@ -126,7 +167,6 @@ function CargasPage() {
     if (c.status === "fechada") return <Badge className="bg-success text-success-foreground">Fechada</Badge>;
     const today = new Date().toISOString().slice(0,10);
     if (c.data_programada < today) return <Badge className="bg-destructive text-destructive-foreground">Atrasada</Badge>;
-    if (c.percentual > 0) return <Badge className="bg-warning text-warning-foreground">Em andamento</Badge>;
     return <Badge className="bg-info text-info-foreground">Agendada</Badge>;
   };
 
@@ -140,8 +180,9 @@ function CargasPage() {
           <p className="text-sm text-muted-foreground">{filtered.length} carga(s) · {cargas.filter(c => c.status === "aberta").length} aberta(s)</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={exportXlsx}><Download className="h-4 w-4 mr-1" />Excel</Button>
-          <Button variant="outline" size="sm" onClick={exportPdf}><FileText className="h-4 w-4 mr-1" />PDF</Button>
+          <Button variant="outline" size="sm" onClick={() => setReportOpen("excel")}><Download className="h-4 w-4 mr-1" />Excel</Button>
+          <Button variant="outline" size="sm" onClick={() => setReportOpen("pdf")}><FileText className="h-4 w-4 mr-1" />PDF</Button>
+          <Button variant="outline" size="sm" onClick={() => setReportOpen("print")}><Printer className="h-4 w-4 mr-1" />Imprimir</Button>
           {canEditCargas && <Button onClick={openNew}><Plus className="h-4 w-4 mr-1" />Nova Carga</Button>}
         </div>
       </div>
@@ -150,14 +191,14 @@ function CargasPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2">
           <div className="lg:col-span-2 relative">
             <Search className="h-4 w-4 absolute left-2 top-2.5 text-muted-foreground" />
-            <Input className="pl-8" placeholder="Buscar nº, motorista, estado..." value={search} onChange={e => setSearch(e.target.value)} />
+            <Input className="pl-8" placeholder="Buscar nº, motorista, cidade..." value={search} onChange={e => setSearch(e.target.value)} />
           </div>
           <Select value={statusFilter} onValueChange={v => setStatusFilter(v as any)}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
+              <SelectItem value="todas">Todas</SelectItem>
               <SelectItem value="aberta">Apenas abertas</SelectItem>
               <SelectItem value="fechada">Apenas fechadas</SelectItem>
-              <SelectItem value="todas">Todas</SelectItem>
             </SelectContent>
           </Select>
           <Select value={estadoF} onValueChange={setEstadoF}>
@@ -168,7 +209,6 @@ function CargasPage() {
             </SelectContent>
           </Select>
           <Input placeholder="Motorista" value={motoristaF} onChange={e => setMotoristaF(e.target.value)} />
-          <Input placeholder="% mínimo" type="number" value={pctMin} onChange={e => setPctMin(e.target.value)} />
           <Input type="date" value={periodoIni} onChange={e => setPeriodoIni(e.target.value)} />
           <Input type="date" value={periodoFim} onChange={e => setPeriodoFim(e.target.value)} />
           {canSeeValor && <>
@@ -184,10 +224,9 @@ function CargasPage() {
             <TableHeader>
               <TableRow>
                 <TableHead className="cursor-pointer" onClick={() => toggleSort("numero")}>Nº <ArrowUpDown className="inline h-3 w-3" /></TableHead>
-                <TableHead className="cursor-pointer" onClick={() => toggleSort("estado_destino")}>Estado</TableHead>
+                <TableHead className="cursor-pointer" onClick={() => toggleSort("estado_destino")}>Cidade/UF</TableHead>
                 <TableHead className="cursor-pointer" onClick={() => toggleSort("motorista")}>Motorista</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="w-40">Progresso</TableHead>
                 <TableHead>m³</TableHead>
                 <TableHead className="cursor-pointer" onClick={() => toggleSort("data_programada")}>Programada</TableHead>
                 {canSeeValor && <TableHead className="cursor-pointer" onClick={() => toggleSort("valor")}>Valor</TableHead>}
@@ -196,20 +235,14 @@ function CargasPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {isLoading && <TableRow><TableCell colSpan={10} className="text-center py-8 text-muted-foreground">Carregando...</TableCell></TableRow>}
-              {!isLoading && filtered.length === 0 && <TableRow><TableCell colSpan={10} className="text-center py-8 text-muted-foreground">Nenhuma carga encontrada</TableCell></TableRow>}
+              {isLoading && <TableRow><TableCell colSpan={9} className="text-center py-8 text-muted-foreground">Carregando...</TableCell></TableRow>}
+              {!isLoading && filtered.length === 0 && <TableRow><TableCell colSpan={9} className="text-center py-8 text-muted-foreground">Nenhuma carga encontrada</TableCell></TableRow>}
               {filtered.map(c => (
                 <TableRow key={c.id} className="hover:bg-accent/30">
                   <TableCell className="font-mono font-semibold">{c.numero}</TableCell>
-                  <TableCell>{c.estado_destino}{c.cidade_destino && <span className="text-muted-foreground text-xs"> · {c.cidade_destino}</span>}</TableCell>
+                  <TableCell>{c.cidade_destino ? `${c.cidade_destino}/${c.estado_destino}` : c.estado_destino}</TableCell>
                   <TableCell>{c.motorista}</TableCell>
                   <TableCell>{statusBadge(c)}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <Progress value={c.percentual} className="h-2 flex-1" />
-                      <span className="text-xs text-muted-foreground w-8">{c.percentual}%</span>
-                    </div>
-                  </TableCell>
                   <TableCell>{fmtNum(c.metros_cubicos)}</TableCell>
                   <TableCell>{fmtDate(c.data_programada)}</TableCell>
                   {canSeeValor && <TableCell className="font-medium">{fmtBRL(c.valor)}</TableCell>}
@@ -233,6 +266,33 @@ function CargasPage() {
 
       <CargaDialog open={dialogOpen} onOpenChange={setDialogOpen} carga={editing} profile={profile} onSaved={refetch} />
       <HistoryDialog carga={historyOpen} onClose={() => setHistoryOpen(null)} />
+
+      <Dialog open={reportOpen !== null} onOpenChange={(v) => !v && setReportOpen(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Gerar relatório — {reportOpen === "excel" ? "Excel" : reportOpen === "print" ? "Imprimir" : "PDF"}</DialogTitle>
+            <DialogDescription>Escolha a ordenação do relatório.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <Label>Ordenar por</Label>
+            <RadioGroup value={reportSort} onValueChange={(v) => setReportSort(v as ReportSort)}>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="numero" id="r-num" />
+                <Label htmlFor="r-num" className="font-normal cursor-pointer">Número da carga</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="data_programada" id="r-data" />
+                <Label htmlFor="r-data" className="font-normal cursor-pointer">Data da carga</Label>
+              </div>
+            </RadioGroup>
+            <p className="text-xs text-muted-foreground">Período: {reportData().periodo} · {filtered.length} registro(s)</p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setReportOpen(null)}>Cancelar</Button>
+            <Button onClick={() => reportOpen && runReport(reportOpen)}>Gerar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -44,8 +44,7 @@ function DashboardPage() {
   const totalValor = filtered.reduce((s, c) => s + Number(c.valor), 0);
   const abertas = filtered.filter(c => c.status === "aberta").length;
   const fechadas = filtered.filter(c => c.status === "fechada").length;
-  const emAndamento = filtered.filter(c => c.status === "aberta" && c.percentual > 0 && c.percentual < 100).length;
-  const pctMedio = filtered.length ? Math.round(filtered.reduce((s, c) => s + c.percentual, 0) / filtered.length) : 0;
+  const totalM3 = filtered.reduce((s, c) => s + Number(c.metros_cubicos), 0);
 
   const porMotorista = useMemo(() => {
     const m = new Map<string, number>();
@@ -98,12 +97,12 @@ function DashboardPage() {
           <div className="text-xs text-muted-foreground">{fmtNum(filtered.reduce((s,c)=>s+Number(c.metros_cubicos),0))} m³</div>
         </Card>
         <Card className="p-4">
-          <div className="flex items-center justify-between"><span className="text-xs text-muted-foreground">Abertas / Em andamento</span><Clock className="h-4 w-4 text-warning" /></div>
-          <div className="text-2xl font-bold mt-1">{abertas} <span className="text-base text-muted-foreground">/ {emAndamento}</span></div>
+          <div className="flex items-center justify-between"><span className="text-xs text-muted-foreground">Em aberto</span><Clock className="h-4 w-4 text-warning" /></div>
+          <div className="text-2xl font-bold mt-1">{abertas}</div>
         </Card>
         <Card className="p-4">
-          <div className="flex items-center justify-between"><span className="text-xs text-muted-foreground">Fechadas · % médio</span><CheckCircle2 className="h-4 w-4 text-success" /></div>
-          <div className="text-2xl font-bold mt-1">{fechadas} <span className="text-base text-muted-foreground">· {pctMedio}%</span></div>
+          <div className="flex items-center justify-between"><span className="text-xs text-muted-foreground">Fechadas · m³ total</span><CheckCircle2 className="h-4 w-4 text-success" /></div>
+          <div className="text-2xl font-bold mt-1">{fechadas} <span className="text-base text-muted-foreground">· {fmtNum(totalM3)}</span></div>
         </Card>
       </div>
 
