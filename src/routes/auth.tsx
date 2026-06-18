@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { friendlyDbError } from "@/lib/db-errors";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -44,7 +45,7 @@ function AuthPage() {
     setLoading(true); setInfo(null);
     const { data, error } = await supabase.auth.signInWithPassword({ email: lEmail, password: lPass });
     setLoading(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(friendlyDbError(error)); return; }
     // Check approval status
     const { data: prof } = await supabase.from("profiles").select("status").eq("id", data.user!.id).maybeSingle();
     if (prof?.status === "pendente") {
@@ -69,7 +70,7 @@ function AuthPage() {
       options: { data: { nome: sNome }, emailRedirectTo: `${window.location.origin}/app` },
     });
     setLoading(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(friendlyDbError(error)); return; }
     toast.success("Cadastro realizado!");
     setInfo("Seu cadastro está aguardando aprovação do administrador. Você será avisado por e-mail (ou tente entrar mais tarde).");
     setTab("login");
@@ -82,7 +83,7 @@ function AuthPage() {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     setLoading(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(friendlyDbError(error)); return; }
     toast.success("E-mail de recuperação enviado.");
   };
 

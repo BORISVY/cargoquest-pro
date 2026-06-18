@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { friendlyDbError } from "@/lib/db-errors";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -81,7 +82,7 @@ function CargasPage() {
   const remove = async (c: Carga) => {
     if (!confirm(`Excluir carga ${c.numero}?`)) return;
     const { error } = await supabase.from("cargas").delete().eq("id", c.id);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(friendlyDbError(error)); return; }
     await supabase.from("audit_log").insert({
       user_id: profile!.id, user_nome: profile!.nome, acao: "excluir",
       entidade: "carga", detalhes: `Carga ${c.numero} excluída`,

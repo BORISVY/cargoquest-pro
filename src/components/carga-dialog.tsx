@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { friendlyDbError } from "@/lib/db-errors";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -101,7 +102,7 @@ export function CargaDialog({ open, onOpenChange, carga, profile, onSaved }: Pro
         }
       });
       const { error } = await supabase.from("cargas").update(payload).eq("id", carga.id);
-      if (error) { toast.error(error.message); setSaving(false); return; }
+      if (error) { toast.error(friendlyDbError(error)); setSaving(false); return; }
       if (changes.length) {
         await supabase.from("carga_history").insert({
           carga_id: carga.id, user_id: profile.id, user_nome: profile.nome,
@@ -115,7 +116,7 @@ export function CargaDialog({ open, onOpenChange, carga, profile, onSaved }: Pro
       toast.success("Carga atualizada");
     } else {
       const { data, error } = await supabase.from("cargas").insert({ ...payload, created_by: profile.id }).select().single();
-      if (error) { toast.error(error.message); setSaving(false); return; }
+      if (error) { toast.error(friendlyDbError(error)); setSaving(false); return; }
       await supabase.from("carga_history").insert({
         carga_id: data.id, user_id: profile.id, user_nome: profile.nome,
         acao: "criar", alteracao: `Carga ${data.numero} criada`,
