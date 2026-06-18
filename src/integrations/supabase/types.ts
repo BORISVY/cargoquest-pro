@@ -92,6 +92,7 @@ export type Database = {
           data_programada: string
           estado_destino: string
           id: string
+          km: number
           metros_cubicos: number
           motorista: string
           numero: string
@@ -110,6 +111,7 @@ export type Database = {
           data_programada: string
           estado_destino: string
           id?: string
+          km?: number
           metros_cubicos?: number
           motorista: string
           numero: string
@@ -128,6 +130,7 @@ export type Database = {
           data_programada?: string
           estado_destino?: string
           id?: string
+          km?: number
           metros_cubicos?: number
           motorista?: string
           numero?: string
