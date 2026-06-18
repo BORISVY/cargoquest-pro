@@ -189,7 +189,7 @@ function CalendarioPage() {
                       </div>
                       {c.observacoes && <div className="text-xs text-muted-foreground italic pt-1">{c.observacoes}</div>}
                     </div>
-                    {canEdit && (
+                    {canEditCargas && (
                       <div className="flex gap-1 shrink-0">
                         <Button size="sm" variant="outline" onClick={() => openEdit(c)}><Pencil className="h-3.5 w-3.5 mr-1" /> Editar</Button>
                         <Button size="sm" variant="outline" className="text-destructive hover:text-destructive" onClick={() => handleDelete(c)}><Trash2 className="h-3.5 w-3.5" /></Button>
