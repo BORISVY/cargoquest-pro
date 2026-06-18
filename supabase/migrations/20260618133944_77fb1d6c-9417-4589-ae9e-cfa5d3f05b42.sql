@@ -1,0 +1,1 @@
+ALTER TABLE public.cargas ADD COLUMN km numeric NOT NULL DEFAULT 0;

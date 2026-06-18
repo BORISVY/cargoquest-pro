@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { fmtBRL, fmtNum } from "@/lib/format";
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, PieChart, Pie, Cell, Tooltip, LineChart, Line, CartesianGrid, Legend } from "recharts";
 import type { Carga } from "@/components/carga-dialog";
-import { TrendingUp, Truck, CheckCircle2, Clock } from "lucide-react";
+import { TrendingUp, Truck, CheckCircle2, Clock, Route as RouteIcon } from "lucide-react";
 
 export const Route = createFileRoute("/app/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard" }] }),
@@ -45,6 +45,19 @@ function DashboardPage() {
   const abertas = filtered.filter(c => c.status === "aberta").length;
   const fechadas = filtered.filter(c => c.status === "fechada").length;
   const totalM3 = filtered.reduce((s, c) => s + Number(c.metros_cubicos), 0);
+  const totalKm = filtered.reduce((s, c) => s + Number(c.km || 0), 0);
+
+  const kmPorMotorista = useMemo(() => {
+    const m = new Map<string, number>();
+    filtered.forEach(c => m.set(c.motorista, (m.get(c.motorista) ?? 0) + Number(c.km || 0)));
+    return [...m.entries()].filter(([, v]) => v > 0).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value).slice(0, 10);
+  }, [filtered]);
+
+  const kmPorDia = useMemo(() => {
+    const m = new Map<string, number>();
+    filtered.forEach(c => { const k = Number(c.km || 0); if (k > 0) m.set(c.data_programada, (m.get(c.data_programada) ?? 0) + k); });
+    return [...m.entries()].map(([date, km]) => ({ date, km })).sort((a, b) => a.date.localeCompare(b.date)).slice(-30);
+  }, [filtered]);
 
   const porMotorista = useMemo(() => {
     const m = new Map<string, number>();
@@ -83,7 +96,7 @@ function DashboardPage() {
         </Select>
       </Card>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         {canSeeValor && (
           <Card className="p-4">
             <div className="flex items-center justify-between"><span className="text-xs text-muted-foreground">Valor Total</span><TrendingUp className="h-4 w-4 text-primary" /></div>
@@ -94,17 +107,23 @@ function DashboardPage() {
         <Card className="p-4">
           <div className="flex items-center justify-between"><span className="text-xs text-muted-foreground">Total Cargas</span><Truck className="h-4 w-4 text-primary" /></div>
           <div className="text-2xl font-bold mt-1">{filtered.length}</div>
-          <div className="text-xs text-muted-foreground">{fmtNum(filtered.reduce((s,c)=>s+Number(c.metros_cubicos),0))} m³</div>
+          <div className="text-xs text-muted-foreground">{fmtNum(totalM3)} m³</div>
+        </Card>
+        <Card className="p-4">
+          <div className="flex items-center justify-between"><span className="text-xs text-muted-foreground">Km Total</span><RouteIcon className="h-4 w-4 text-primary" /></div>
+          <div className="text-2xl font-bold mt-1">{fmtNum(totalKm)}</div>
+          <div className="text-xs text-muted-foreground">Médio: {fmtNum(filtered.length ? totalKm / filtered.length : 0)} km</div>
         </Card>
         <Card className="p-4">
           <div className="flex items-center justify-between"><span className="text-xs text-muted-foreground">Em aberto</span><Clock className="h-4 w-4 text-warning" /></div>
           <div className="text-2xl font-bold mt-1">{abertas}</div>
         </Card>
         <Card className="p-4">
-          <div className="flex items-center justify-between"><span className="text-xs text-muted-foreground">Fechadas · m³ total</span><CheckCircle2 className="h-4 w-4 text-success" /></div>
-          <div className="text-2xl font-bold mt-1">{fechadas} <span className="text-base text-muted-foreground">· {fmtNum(totalM3)}</span></div>
+          <div className="flex items-center justify-between"><span className="text-xs text-muted-foreground">Fechadas</span><CheckCircle2 className="h-4 w-4 text-success" /></div>
+          <div className="text-2xl font-bold mt-1">{fechadas}</div>
         </Card>
       </div>
+
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <Card className="p-4">
@@ -143,7 +162,32 @@ function DashboardPage() {
             </LineChart>
           </ResponsiveContainer>
         </Card>
+        <Card className="p-4">
+          <h3 className="font-semibold mb-3 text-sm">Km por Motorista (Top 10)</h3>
+          <ResponsiveContainer width="100%" height={260}>
+            <BarChart data={kmPorMotorista}>
+              <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+              <XAxis dataKey="name" fontSize={10} angle={-25} textAnchor="end" height={70} />
+              <YAxis fontSize={10} />
+              <Tooltip formatter={(v: number) => `${fmtNum(v)} km`} />
+              <Bar dataKey="value" fill="#2E8B57" />
+            </BarChart>
+          </ResponsiveContainer>
+        </Card>
+        <Card className="p-4">
+          <h3 className="font-semibold mb-3 text-sm">Km percorridos por dia (últimos 30)</h3>
+          <ResponsiveContainer width="100%" height={260}>
+            <LineChart data={kmPorDia}>
+              <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+              <XAxis dataKey="date" fontSize={10} />
+              <YAxis fontSize={10} />
+              <Tooltip formatter={(v: number) => `${fmtNum(v)} km`} />
+              <Line type="monotone" dataKey="km" stroke="#E6A23C" strokeWidth={2} />
+            </LineChart>
+          </ResponsiveContainer>
+        </Card>
       </div>
+
     </div>
   );
 }
