@@ -240,6 +240,15 @@ export type Database = {
         Returns: boolean
       }
       is_aprovado: { Args: { _user_id: string }; Returns: boolean }
+      notify_admins: {
+        Args: {
+          _mensagem: string
+          _payload?: Json
+          _tipo: string
+          _titulo: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "especial" | "padrao"

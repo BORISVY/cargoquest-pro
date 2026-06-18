@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { friendlyDbError } from "@/lib/db-errors";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -35,7 +36,7 @@ function UsuariosPage() {
 
   const setStatus = async (id: string, status: "aprovado" | "rejeitado") => {
     const { error } = await supabase.from("profiles").update({ status }).eq("id", id);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(friendlyDbError(error)); return; }
     await supabase.from("audit_log").insert({ user_id: profile!.id, user_nome: profile!.nome, acao: status === "aprovado" ? "aprovar" : "rejeitar", entidade: "usuario", detalhes: `Usuário ${id} ${status}` });
     toast.success(`Usuário ${status}`);
     refetch();
@@ -44,7 +45,7 @@ function UsuariosPage() {
   const setRole = async (userId: string, role: "admin" | "especial" | "padrao") => {
     await supabase.from("user_roles").delete().eq("user_id", userId);
     const { error } = await supabase.from("user_roles").insert({ user_id: userId, role });
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(friendlyDbError(error)); return; }
     await supabase.from("audit_log").insert({ user_id: profile!.id, user_nome: profile!.nome, acao: "alterar_papel", entidade: "usuario", detalhes: `Papel de ${userId} → ${role}` });
     toast.success("Papel atualizado");
     refetch();
@@ -53,7 +54,7 @@ function UsuariosPage() {
   const removeUser = async (id: string, nome: string) => {
     if (!confirm(`Excluir usuário ${nome}? (Apenas remove perfil; conta de autenticação permanece)`)) return;
     const { error } = await supabase.from("profiles").delete().eq("id", id);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(friendlyDbError(error)); return; }
     toast.success("Removido");
     refetch();
   };

@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { friendlyDbError } from "@/lib/db-errors";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,7 @@ function ResetPage() {
     setLoading(true);
     const { error } = await supabase.auth.updateUser({ password: pass });
     setLoading(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(friendlyDbError(error)); return; }
     toast.success("Senha atualizada!");
     await supabase.auth.signOut();
     navigate({ to: "/auth" });
