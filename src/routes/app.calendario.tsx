@@ -22,7 +22,7 @@ const WEEKDAYS = ["DOM","SEG","TER","QUA","QUI","SEX","SÁB"];
 const MONTHS = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 
 function CalendarioPage() {
-  const { profile, canSeeValor, canEdit } = useAuth();
+  const { profile, canSeeValor, canEditCargas } = useAuth();
   const [cursor, setCursor] = useState(() => { const d = new Date(); d.setDate(1); return d; });
   const [editing, setEditing] = useState<Carga | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);

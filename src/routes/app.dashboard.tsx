@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { fmtBRL, fmtNum } from "@/lib/format";
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, PieChart, Pie, Cell, Tooltip, LineChart, Line, CartesianGrid, Legend } from "recharts";
 import type { Carga } from "@/components/carga-dialog";
-import { TrendingUp, Truck, CheckCircle2, Clock } from "lucide-react";
+import { TrendingUp, Truck, CheckCircle2, Clock, Route as RouteIcon } from "lucide-react";
 
 export const Route = createFileRoute("/app/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard" }] }),
@@ -45,6 +45,19 @@ function DashboardPage() {
   const abertas = filtered.filter(c => c.status === "aberta").length;
   const fechadas = filtered.filter(c => c.status === "fechada").length;
   const totalM3 = filtered.reduce((s, c) => s + Number(c.metros_cubicos), 0);
+  const totalKm = filtered.reduce((s, c) => s + Number(c.km || 0), 0);
+
+  const kmPorMotorista = useMemo(() => {
+    const m = new Map<string, number>();
+    filtered.forEach(c => m.set(c.motorista, (m.get(c.motorista) ?? 0) + Number(c.km || 0)));
+    return [...m.entries()].filter(([, v]) => v > 0).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value).slice(0, 10);
+  }, [filtered]);
+
+  const kmPorDia = useMemo(() => {
+    const m = new Map<string, number>();
+    filtered.forEach(c => { const k = Number(c.km || 0); if (k > 0) m.set(c.data_programada, (m.get(c.data_programada) ?? 0) + k); });
+    return [...m.entries()].map(([date, km]) => ({ date, km })).sort((a, b) => a.date.localeCompare(b.date)).slice(-30);
+  }, [filtered]);
 
   const porMotorista = useMemo(() => {
     const m = new Map<string, number>();
