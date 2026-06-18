@@ -147,8 +147,10 @@ function AuthPage() {
             </Tabs>
           </CardContent>
         </Card>
-        <p className="text-center text-xs text-sidebar-foreground/70 mt-4">
+        <p className="text-center text-xs text-sidebar-foreground/70 mt-4 space-x-3">
           <Link to="/">Voltar</Link>
+          <span>·</span>
+          <Link to="/confianca">Privacidade e Segurança</Link>
         </p>
       </div>
     </div>
