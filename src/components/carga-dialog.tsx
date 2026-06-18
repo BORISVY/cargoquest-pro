@@ -22,6 +22,7 @@ export interface Carga {
   status: "aberta" | "fechada";
   percentual: number;
   metros_cubicos: number;
+  km: number;
   valor: number;
   observacoes: string | null;
   agendamentos: string | null;
@@ -39,7 +40,7 @@ const empty: Omit<Carga, "id"> = {
   numero: "", estado_destino: "", cidade_destino: "", motorista: "",
   data_programada: new Date().toISOString().slice(0,10),
   data_efetiva: null, status: "aberta", percentual: 0,
-  metros_cubicos: 0, valor: 0, observacoes: "", agendamentos: "",
+  metros_cubicos: 0, km: 0, valor: 0, observacoes: "", agendamentos: "",
 };
 
 export function CargaDialog({ open, onOpenChange, carga, profile, onSaved }: Props) {
@@ -83,6 +84,7 @@ export function CargaDialog({ open, onOpenChange, carga, profile, onSaved }: Pro
       status: form.status,
       percentual: 0,
       metros_cubicos: form.metros_cubicos,
+      km: form.km,
       observacoes: form.observacoes || null,
       agendamentos: form.agendamentos || null,
       valor: canSeeValor ? form.valor : (carga?.valor ?? 0),
@@ -185,6 +187,10 @@ export function CargaDialog({ open, onOpenChange, carga, profile, onSaved }: Pro
           <div>
             <Label>m³</Label>
             <Input type="number" step="0.01" value={form.metros_cubicos} onChange={e => setForm({ ...form, metros_cubicos: Number(e.target.value) })} />
+          </div>
+          <div>
+            <Label>Km percorrido</Label>
+            <Input type="number" step="0.1" value={form.km} onChange={e => setForm({ ...form, km: Number(e.target.value) })} placeholder="0" />
           </div>
           {canSeeValor && (
             <div>
