@@ -125,7 +125,7 @@ export function CargaDialog({ open, onOpenChange, carga, profile, onSaved }: Pro
         user_id: profile.id, user_nome: profile.nome, acao: "criar",
         entidade: "carga", detalhes: `Nova carga ${data.numero}`,
       });
-      await supabase.rpc("notify_admins", {
+      await (supabase.rpc as any)("notify_admins", {
         _tipo: "nova_carga",
         _titulo: "Nova carga cadastrada",
         _mensagem: `Carga ${data.numero} para ${data.estado_destino} (${data.motorista})`,
