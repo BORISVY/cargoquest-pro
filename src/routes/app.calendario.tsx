@@ -239,7 +239,7 @@ function CalendarioPage() {
             <DialogTitle className="flex items-center gap-2">
               <CalIcon className="h-5 w-5 text-primary" />
               {dayOpen && fmtDayLong(dayOpen)}
-              {dayHoliday && <Badge className="bg-[#ef4444] text-black font-bold uppercase ml-2">{dayHoliday}</Badge>}
+              {dayHoliday && <Badge className="bg-amber-100 text-amber-900 hover:bg-amber-100 ml-2">{dayHoliday}</Badge>}
             </DialogTitle>
             <DialogDescription>
               {dayItems.length === 0
