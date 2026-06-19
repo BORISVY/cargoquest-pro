@@ -167,65 +167,71 @@ function CalendarioPage() {
   return (
     <div className="p-3 sm:p-4 flex flex-col h-[calc(100dvh-3.5rem)] gap-3">
       <div className="flex items-center justify-between flex-wrap gap-2 shrink-0">
-        <h1 className="text-xl sm:text-2xl font-bold uppercase tracking-tight">Calendário de Cargas</h1>
+        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">Calendário de Cargas</h1>
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center gap-1 text-[10px] sm:text-xs font-bold uppercase">
-            <span className="inline-block w-3 h-3 rounded bg-[#60a5fa]" /> Agendada
-            <span className="inline-block w-3 h-3 rounded bg-[#facc15] ml-2" /> Andamento
-            <span className="inline-block w-3 h-3 rounded bg-[#22c55e] ml-2" /> Fechada
-            <span className="inline-block w-3 h-3 rounded bg-[#ef4444] ml-2" /> Atrasada/Feriado
+          <div className="flex items-center gap-2 text-[10px] sm:text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-sky-500" />Agendada</span>
+            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-amber-400" />Andamento</span>
+            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-emerald-500" />Fechada</span>
+            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-rose-500" />Atrasada</span>
+            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-amber-300" />Feriado</span>
           </div>
-          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setCursor(new Date(year, month - 1, 1))}><ChevronLeft className="h-4 w-4" /></Button>
-          <div className="font-bold uppercase text-sm w-36 text-center">{MONTHS[month]} {year}</div>
-          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setCursor(new Date(year, month + 1, 1))}><ChevronRight className="h-4 w-4" /></Button>
+          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setCursor(new Date(year, month - 1, 1))}><ChevronLeft className="h-4 w-4" /></Button>
+          <div className="font-semibold text-sm w-36 text-center">{MONTHS[month]} {year}</div>
+          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setCursor(new Date(year, month + 1, 1))}><ChevronRight className="h-4 w-4" /></Button>
           <Button variant="outline" size="sm" className="h-8" onClick={() => { const d = new Date(); d.setDate(1); setCursor(d); }}>Hoje</Button>
         </div>
       </div>
 
-      <Card className="p-1.5 flex-1 min-h-0 flex flex-col">
-        <div className="grid grid-cols-7 gap-1 text-[10px] sm:text-xs font-black text-foreground mb-1 shrink-0">
-          {WEEKDAYS.map(d => <div key={d} className="text-center py-1 uppercase">{d}</div>)}
+      <Card className="p-2 flex-1 min-h-0 flex flex-col bg-card border-border/60 shadow-sm">
+        <div className="grid grid-cols-7 gap-1.5 text-[10px] sm:text-[11px] font-medium text-muted-foreground mb-1.5 shrink-0">
+          {WEEKDAYS.map(d => <div key={d} className="text-center py-1 uppercase tracking-wider">{d}</div>)}
         </div>
-        <div className="grid grid-cols-7 gap-1 flex-1 min-h-0" style={{ gridTemplateRows: `repeat(${Math.ceil(cells.length / 7)}, minmax(0, 1fr))` }}>
+        <div className="grid grid-cols-7 gap-1.5 flex-1 min-h-0" style={{ gridTemplateRows: `repeat(${Math.ceil(cells.length / 7)}, minmax(0, 1fr))` }}>
           {cells.map((d, i) => {
-            if (!d) return <div key={i} className="bg-muted/30 rounded" />;
+            if (!d) return <div key={i} className="bg-muted/20 rounded-md" />;
             const dateKey = `${year}-${String(month+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
             const items = byDay.get(dateKey) ?? [];
             const isToday = dateKey === today;
             const holiday = holidays.get(dateKey);
-            const cellBg = holiday
-              ? "bg-[#ef4444]/90 hover:bg-[#ef4444] ring-1 ring-[#7f1d1d]"
-              : isToday ? "ring-2 ring-primary bg-primary/5" : "bg-card hover:bg-accent/30";
+            const cellBg = isToday
+              ? "bg-primary/5 border-primary/40"
+              : "bg-card border-border/60 hover:border-border hover:bg-accent/30";
             return (
               <button
                 key={i}
                 onClick={() => openDay(dateKey)}
-                className={`text-left rounded p-0.5 sm:p-1 overflow-hidden flex flex-col min-h-0 transition-colors ${cellBg}`}
+                className={`text-left rounded-md border p-1.5 overflow-hidden flex flex-col min-h-0 transition-colors ${cellBg}`}
               >
-                <div className={`flex items-center justify-between text-[10px] sm:text-xs font-black mb-0.5 shrink-0 ${holiday ? "text-black" : isToday ? "text-primary" : "text-foreground"}`}>
-                  <span>{d}</span>
-                  {holiday && <span className="text-[8px] sm:text-[9px] font-black uppercase truncate ml-1 text-black">{holiday}</span>}
+                <div className="flex items-center justify-between mb-1 shrink-0">
+                  <span className={`text-xs font-semibold ${isToday ? "text-primary" : "text-foreground/80"}`}>{d}</span>
+                  {holiday && <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-400" title={holiday} />}
                 </div>
-                <div className="flex-1 overflow-hidden space-y-0.5 min-h-0">
+                <div className="flex-1 overflow-hidden space-y-1 min-h-0">
+                  {holiday && (
+                    <div className="text-[10px] leading-tight px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200 truncate" title={holiday}>
+                      {holiday}
+                    </div>
+                  )}
                   {items.slice(0, 4).map(c => {
                     const m3 = Number(c.metros_cubicos) || 0;
-                    const cidade = c.cidade_destino ? `${c.estado_destino}-${c.cidade_destino.toUpperCase()}` : c.estado_destino;
+                    const cidade = c.cidade_destino ? `${c.cidade_destino} - ${c.estado_destino}` : c.estado_destino;
                     return (
                       <div key={c.id}
-                        className={`text-[9px] sm:text-[10px] leading-tight font-black uppercase px-1.5 py-0.5 rounded truncate ${tagFor(c)} text-black`}
+                        className={`text-[10px] leading-tight px-1.5 py-0.5 rounded truncate ${chipFor(c)}`}
                         title={`${c.numero} · ${cidade}${m3 > 0 ? ` · ${m3.toFixed(1).replace(".",",")} m³` : ""} · ${c.motorista}`}>
-                        <div className="truncate">{c.numero} · {cidade}</div>
-                        {m3 > 0 && <div className="truncate font-bold">{m3.toFixed(1).replace(".",",")} M³</div>}
+                        <span className="truncate">{cidade}</span>
                       </div>
                     );
                   })}
-                  {items.length > 4 && <div className="text-[9px] sm:text-[10px] font-bold text-muted-foreground px-1">+{items.length - 4}</div>}
+                  {items.length > 4 && <div className="text-[10px] text-muted-foreground px-1">+{items.length - 4}</div>}
                 </div>
               </button>
             );
           })}
         </div>
       </Card>
+
 
       <Dialog open={!!dayOpen} onOpenChange={(v) => !v && setDayOpen(null)}>
         <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
