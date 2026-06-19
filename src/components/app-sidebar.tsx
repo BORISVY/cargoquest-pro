@@ -7,6 +7,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
+import { OnlineUsers } from "@/components/online-users";
 import type { AppProfile } from "@/lib/auth";
 
 interface Props { profile: AppProfile; pendingCount?: number; notifCount?: number }
