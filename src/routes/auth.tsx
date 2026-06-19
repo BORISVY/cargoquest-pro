@@ -126,7 +126,11 @@ function AuthPage() {
                 <form onSubmit={handleSignup} className="space-y-3 mt-2">
                   <div><Label>Nome</Label><Input required value={sNome} onChange={e => setSNome(e.target.value)} /></div>
                   <div><Label>E-mail</Label><Input type="email" required value={sEmail} onChange={e => setSEmail(e.target.value)} /></div>
-                  <div><Label>Senha (mín. 6)</Label><Input type="password" minLength={6} required value={sPass} onChange={e => setSPass(e.target.value)} /></div>
+                  <div>
+                    <Label>Senha (mín. 8 caracteres)</Label>
+                    <Input type="password" minLength={8} required value={sPass} onChange={e => setSPass(e.target.value)} />
+                    <p className="text-xs text-muted-foreground mt-1">Use letras, números e símbolos. Senhas comuns ou já vazadas serão recusadas.</p>
+                  </div>
                   <Button type="submit" className="w-full" disabled={loading}>
                     {loading && <Loader2 className="h-4 w-4 animate-spin mr-2" />}Cadastrar
                   </Button>
