@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { friendlyDbError } from "@/lib/db-errors";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, ChevronRight, Pencil, Trash2, MapPin, User, Package, DollarSign, Route as RouteIcon, Calendar as CalIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pencil, Trash2, MapPin, User, Package, DollarSign, Route as RouteIcon, Calendar as CalIcon, GripVertical, Check, RotateCcw } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { CargaDialog, type Carga } from "@/components/carga-dialog";
 import { fmtBRL, fmtNum } from "@/lib/format";
@@ -22,12 +22,35 @@ export const Route = createFileRoute("/app/calendario")({
 const WEEKDAYS = ["DOM","SEG","TER","QUA","QUI","SEX","SÁB"];
 const MONTHS = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 
+const ORDER_KEY = "calendario-ordem-dia-v1";
+type OrderMap = Record<string, string[]>;
+function loadOrderMap(): OrderMap {
+  if (typeof window === "undefined") return {};
+  try { return JSON.parse(localStorage.getItem(ORDER_KEY) || "{}"); } catch { return {}; }
+}
+function saveOrderMap(m: OrderMap) {
+  try { localStorage.setItem(ORDER_KEY, JSON.stringify(m)); } catch { /* noop */ }
+}
+function applyOrder(list: Carga[], orderIds: string[] | undefined): Carga[] {
+  if (!orderIds || orderIds.length === 0) return list;
+  const idx = new Map(orderIds.map((id, i) => [id, i]));
+  return [...list].sort((a, b) => {
+    const ia = idx.has(a.id) ? idx.get(a.id)! : Number.MAX_SAFE_INTEGER;
+    const ib = idx.has(b.id) ? idx.get(b.id)! : Number.MAX_SAFE_INTEGER;
+    if (ia !== ib) return ia - ib;
+    return 0;
+  });
+}
+
 function CalendarioPage() {
   const { profile, canSeeValor, canEditCargas } = useAuth();
   const [cursor, setCursor] = useState(() => { const d = new Date(); d.setDate(1); return d; });
   const [editing, setEditing] = useState<Carga | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dayOpen, setDayOpen] = useState<string | null>(null);
+  const [orderMap, setOrderMap] = useState<OrderMap>(() => loadOrderMap());
+  const [draftOrder, setDraftOrder] = useState<string[] | null>(null);
+  const [dragId, setDragId] = useState<string | null>(null);
 
   const { data: cargas = [], refetch } = useQuery({
     queryKey: ["cargas-cal"],
@@ -44,8 +67,9 @@ function CalendarioPage() {
       if (!m.has(k)) m.set(k, []);
       m.get(k)!.push(c);
     });
+    for (const [k, arr] of m.entries()) m.set(k, applyOrder(arr, orderMap[k]));
     return m;
-  }, [cargas]);
+  }, [cargas, orderMap]);
 
   const year = cursor.getFullYear();
   const month = cursor.getMonth();
@@ -59,7 +83,6 @@ function CalendarioPage() {
 
   const today = new Date().toISOString().slice(0,10);
 
-  // Tags coloridas para cards (sem borda, texto preto em negrito)
   const tagFor = (c: Carga) => {
     if (c.status === "fechada") return "bg-[#22c55e]";
     if (c.data_programada < today) return "bg-[#ef4444]";
@@ -73,7 +96,7 @@ function CalendarioPage() {
     return { txt: "Agendada", cls: "bg-[#60a5fa]" };
   };
 
-  const openDay = (dateKey: string) => setDayOpen(dateKey);
+  const openDay = (dateKey: string) => { setDayOpen(dateKey); setDraftOrder(null); };
   const openEdit = (c: Carga) => { setEditing(c); setDialogOpen(true); };
   const handleDelete = async (c: Carga) => {
     if (!confirm(`Excluir a carga ${c.numero}?`)) return;
@@ -83,14 +106,57 @@ function CalendarioPage() {
     refetch();
   };
 
-  if (!profile) return null;
-
-  const dayItems = dayOpen ? (byDay.get(dayOpen) ?? []) : [];
+  // Day dialog items (with draft order applied if dragging)
+  const baseDayItems = dayOpen ? (byDay.get(dayOpen) ?? []) : [];
+  const dayItems = draftOrder ? applyOrder(baseDayItems, draftOrder) : baseDayItems;
   const dayHoliday = dayOpen ? holidays.get(dayOpen) : null;
   const fmtDayLong = (k: string) => {
     const [y, m, d] = k.split("-").map(Number);
     return `${d.toString().padStart(2,"0")} de ${MONTHS[m-1]} de ${y}`;
   };
+
+  // Drag handlers (HTML5 DnD, native)
+  const onDragStart = (id: string) => (e: React.DragEvent) => {
+    setDragId(id);
+    e.dataTransfer.effectAllowed = "move";
+    try { e.dataTransfer.setData("text/plain", id); } catch { /* noop */ }
+  };
+  const onDragOver = (e: React.DragEvent) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; };
+  const onDropOn = (overId: string) => (e: React.DragEvent) => {
+    e.preventDefault();
+    const sourceId = dragId || e.dataTransfer.getData("text/plain");
+    if (!sourceId || sourceId === overId) { setDragId(null); return; }
+    const current = (draftOrder ?? baseDayItems.map(c => c.id)).slice();
+    const from = current.indexOf(sourceId);
+    const to = current.indexOf(overId);
+    if (from < 0 || to < 0) { setDragId(null); return; }
+    current.splice(from, 1);
+    current.splice(to, 0, sourceId);
+    setDraftOrder(current);
+    setDragId(null);
+  };
+
+  const confirmOrder = () => {
+    if (!dayOpen || !draftOrder) return;
+    const next = { ...orderMap, [dayOpen]: draftOrder };
+    setOrderMap(next);
+    saveOrderMap(next);
+    setDraftOrder(null);
+    toast.success("Ordem aplicada no calendário");
+  };
+  const resetOrder = () => {
+    if (!dayOpen) return;
+    const next = { ...orderMap };
+    delete next[dayOpen];
+    setOrderMap(next);
+    saveOrderMap(next);
+    setDraftOrder(null);
+    toast.success("Ordem padrão restaurada");
+  };
+
+  useEffect(() => { if (!dayOpen) setDraftOrder(null); }, [dayOpen]);
+
+  if (!profile) return null;
 
   return (
     <div className="p-3 sm:p-4 flex flex-col h-[calc(100dvh-3.5rem)] gap-3">
@@ -164,38 +230,77 @@ function CalendarioPage() {
               {dayHoliday && <Badge className="bg-[#ef4444] text-black font-bold uppercase ml-2">{dayHoliday}</Badge>}
             </DialogTitle>
             <DialogDescription>
-              {dayItems.length === 0 ? "Nenhuma carga programada para este dia." : `${dayItems.length} carga(s) programada(s).`}
+              {dayItems.length === 0
+                ? "Nenhuma carga programada para este dia."
+                : `${dayItems.length} carga(s). Arraste pelo ícone à esquerda para reordenar.`}
             </DialogDescription>
           </DialogHeader>
+
+          {dayItems.length > 1 && (
+            <div className="flex items-center justify-between gap-2 mt-1 flex-wrap">
+              <div className="text-xs text-muted-foreground">
+                {draftOrder ? "Ordem alterada — confirme para aplicar no calendário." : "A ordem é apenas visual."}
+              </div>
+              <div className="flex gap-2">
+                {dayOpen && orderMap[dayOpen] && !draftOrder && (
+                  <Button size="sm" variant="outline" onClick={resetOrder}>
+                    <RotateCcw className="h-3.5 w-3.5 mr-1" /> Restaurar padrão
+                  </Button>
+                )}
+                {draftOrder && (
+                  <>
+                    <Button size="sm" variant="ghost" onClick={() => setDraftOrder(null)}>Cancelar</Button>
+                    <Button size="sm" onClick={confirmOrder}>
+                      <Check className="h-3.5 w-3.5 mr-1" /> Confirmar ordem
+                    </Button>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
 
           <div className="space-y-2 mt-2">
             {dayItems.map(c => {
               const st = statusLabel(c);
               const m3 = Number(c.metros_cubicos) || 0;
               const km = Number(c.km) || 0;
+              const isDragging = dragId === c.id;
               return (
-                <Card key={c.id} className="p-3 hover:shadow-md transition-shadow">
-                  <div className="flex items-start justify-between gap-3 flex-wrap">
-                    <div className="space-y-1.5 flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-black text-base">#{c.numero}</span>
-                        <Badge className={`${st.cls} text-black font-bold uppercase text-[10px]`}>{st.txt}</Badge>
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-sm">
-                        <div className="flex items-center gap-1.5 text-foreground"><MapPin className="h-3.5 w-3.5 text-muted-foreground" /> {c.estado_destino}{c.cidade_destino ? ` · ${c.cidade_destino}` : ""}</div>
-                        <div className="flex items-center gap-1.5 text-foreground"><User className="h-3.5 w-3.5 text-muted-foreground" /> {c.motorista}</div>
-                        {m3 > 0 && <div className="flex items-center gap-1.5 text-foreground"><Package className="h-3.5 w-3.5 text-muted-foreground" /> {fmtNum(m3)} m³</div>}
-                        {km > 0 && <div className="flex items-center gap-1.5 text-foreground"><RouteIcon className="h-3.5 w-3.5 text-muted-foreground" /> {fmtNum(km)} km</div>}
-                        {canSeeValor && Number(c.valor) > 0 && <div className="flex items-center gap-1.5 text-foreground"><DollarSign className="h-3.5 w-3.5 text-muted-foreground" /> {fmtBRL(c.valor)}</div>}
-                      </div>
-                      {c.observacoes && <div className="text-xs text-muted-foreground italic pt-1">{c.observacoes}</div>}
+                <Card
+                  key={c.id}
+                  draggable
+                  onDragStart={onDragStart(c.id)}
+                  onDragOver={onDragOver}
+                  onDrop={onDropOn(c.id)}
+                  onDragEnd={() => setDragId(null)}
+                  className={`p-3 hover:shadow-md transition-all ${isDragging ? "opacity-50 ring-2 ring-primary" : ""}`}
+                >
+                  <div className="flex items-start gap-2">
+                    <div className="pt-1 cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground" title="Arraste para reordenar">
+                      <GripVertical className="h-4 w-4" />
                     </div>
-                    {canEditCargas && (
-                      <div className="flex gap-1 shrink-0">
-                        <Button size="sm" variant="outline" onClick={() => openEdit(c)}><Pencil className="h-3.5 w-3.5 mr-1" /> Editar</Button>
-                        <Button size="sm" variant="outline" className="text-destructive hover:text-destructive" onClick={() => handleDelete(c)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                    <div className="flex items-start justify-between gap-3 flex-wrap flex-1">
+                      <div className="space-y-1.5 flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-black text-base">#{c.numero}</span>
+                          <Badge className={`${st.cls} text-black font-bold uppercase text-[10px]`}>{st.txt}</Badge>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-sm">
+                          <div className="flex items-center gap-1.5 text-foreground"><MapPin className="h-3.5 w-3.5 text-muted-foreground" /> {c.estado_destino}{c.cidade_destino ? ` · ${c.cidade_destino}` : ""}</div>
+                          <div className="flex items-center gap-1.5 text-foreground"><User className="h-3.5 w-3.5 text-muted-foreground" /> {c.motorista}</div>
+                          {m3 > 0 && <div className="flex items-center gap-1.5 text-foreground"><Package className="h-3.5 w-3.5 text-muted-foreground" /> {fmtNum(m3)} m³</div>}
+                          {km > 0 && <div className="flex items-center gap-1.5 text-foreground"><RouteIcon className="h-3.5 w-3.5 text-muted-foreground" /> {fmtNum(km)} km</div>}
+                          {canSeeValor && Number(c.valor) > 0 && <div className="flex items-center gap-1.5 text-foreground"><DollarSign className="h-3.5 w-3.5 text-muted-foreground" /> {fmtBRL(c.valor)}</div>}
+                        </div>
+                        {c.observacoes && <div className="text-xs text-muted-foreground italic pt-1">{c.observacoes}</div>}
                       </div>
-                    )}
+                      {canEditCargas && (
+                        <div className="flex gap-1 shrink-0">
+                          <Button size="sm" variant="outline" onClick={() => openEdit(c)}><Pencil className="h-3.5 w-3.5 mr-1" /> Editar</Button>
+                          <Button size="sm" variant="outline" className="text-destructive hover:text-destructive" onClick={() => handleDelete(c)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </Card>
               );
