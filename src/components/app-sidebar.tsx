@@ -7,6 +7,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
+import { OnlineUsers } from "@/components/online-users";
 import type { AppProfile } from "@/lib/auth";
 
 interface Props { profile: AppProfile; pendingCount?: number; notifCount?: number }
@@ -78,8 +79,9 @@ export function AppSidebar({ profile, pendingCount = 0, notifCount = 0 }: Props)
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-sidebar-border">
-        <div className="px-2 py-2">
+      <SidebarFooter className="border-t border-sidebar-border p-0">
+        <OnlineUsers profile={profile} collapsed={collapsed} />
+        <div className="px-2 py-2 border-t border-sidebar-border">
           {!collapsed && (
             <div className="mb-2">
               <p className="text-xs font-medium text-sidebar-foreground truncate">{profile.nome}</p>
