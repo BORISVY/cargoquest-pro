@@ -215,9 +215,9 @@ function CalendarioPage() {
                     const m3Text = m3 > 0 ? ` · ${m3.toFixed(1).replace(".",",")} m³` : "";
                     return (
                       <div key={c.id}
-                        className={`text-[10px] leading-tight px-1.5 py-0.5 rounded truncate font-bold text-black ${chipFor(c)}`}
+                        className={`text-[10px] leading-tight px-1.5 py-0.5 rounded font-bold text-black ${chipFor(c)}`}
                         title={`${c.numero} · ${cidade}${m3Text} · ${c.motorista}`}>
-                        <span className="truncate">#{c.numero} · {cidade}{m3Text}</span>
+                        <span className="break-words">#{c.numero} · {cidade}{m3Text}</span>
                       </div>
                     );
                   })}
