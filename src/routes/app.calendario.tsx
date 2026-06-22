@@ -84,22 +84,19 @@ function CalendarioPage() {
   const today = new Date().toISOString().slice(0,10);
 
   const chipFor = (c: Carga) => {
-    if (c.status === "fechada") return "bg-emerald-100 text-emerald-900 dark:bg-emerald-500/15 dark:text-emerald-200";
-    if (c.data_programada < today) return "bg-rose-100 text-rose-900 dark:bg-rose-500/15 dark:text-rose-200";
-    if (c.percentual > 0) return "bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200";
-    return "bg-sky-100 text-sky-900 dark:bg-sky-500/15 dark:text-sky-200";
+    if (c.status === "carregada") return "bg-emerald-200 text-emerald-950";
+    if (c.status === "fechada") return "bg-amber-200 text-amber-950";
+    return "bg-blue-200 text-blue-950";
   };
   const tagFor = (c: Carga) => {
-    if (c.status === "fechada") return "bg-emerald-500";
-    if (c.data_programada < today) return "bg-rose-500";
-    if (c.percentual > 0) return "bg-amber-400";
-    return "bg-sky-500";
+    if (c.status === "carregada") return "bg-emerald-500";
+    if (c.status === "fechada") return "bg-amber-500";
+    return "bg-blue-600";
   };
   const statusLabel = (c: Carga) => {
-    if (c.status === "fechada") return { txt: "Fechada", cls: "bg-emerald-500" };
-    if (c.data_programada < today) return { txt: "Atrasada", cls: "bg-rose-500" };
-    if (c.percentual > 0) return { txt: "Andamento", cls: "bg-amber-400" };
-    return { txt: "Agendada", cls: "bg-sky-500" };
+    if (c.status === "carregada") return { txt: "Carregada", cls: "bg-emerald-500" };
+    if (c.status === "fechada") return { txt: "Fechada", cls: "bg-amber-500" };
+    return { txt: "Aberta", cls: "bg-blue-600" };
   };
 
   const openDay = (dateKey: string) => { setDayOpen(dateKey); setDraftOrder(null); };
