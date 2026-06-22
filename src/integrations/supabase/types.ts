@@ -252,7 +252,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "especial" | "padrao"
-      carga_status: "aberta" | "fechada"
+      carga_status: "aberta" | "fechada" | "carregada"
       user_status: "pendente" | "aprovado" | "rejeitado"
     }
     CompositeTypes: {
@@ -382,7 +382,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "especial", "padrao"],
-      carga_status: ["aberta", "fechada"],
+      carga_status: ["aberta", "fechada", "carregada"],
       user_status: ["pendente", "aprovado", "rejeitado"],
     },
   },
