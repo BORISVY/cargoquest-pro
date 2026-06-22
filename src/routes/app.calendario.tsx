@@ -201,7 +201,7 @@ function CalendarioPage() {
               >
                 <div className="flex items-center justify-between mb-1 shrink-0">
                   <span className={`text-xs font-semibold ${isToday ? "text-primary" : "text-foreground/80"}`}>{d}</span>
-                  {holiday && <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-400" title={holiday} />}
+                  {holiday && <span className="inline-block w-1.5 h-1.5 rounded-full bg-red-500" title={holiday} />}
                 </div>
                 <div className="flex-1 overflow-hidden space-y-1 min-h-0">
                   {holiday && (
