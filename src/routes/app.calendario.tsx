@@ -205,18 +205,19 @@ function CalendarioPage() {
                 </div>
                 <div className="flex-1 overflow-hidden space-y-1 min-h-0">
                   {holiday && (
-                    <div className="text-[10px] leading-tight px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200 truncate" title={holiday}>
+                    <div className="text-[10px] leading-tight px-1.5 py-0.5 rounded bg-red-100 text-red-900 truncate font-bold" title={holiday}>
                       {holiday}
                     </div>
                   )}
                   {items.slice(0, 4).map(c => {
                     const m3 = Number(c.metros_cubicos) || 0;
                     const cidade = c.cidade_destino ? `${c.cidade_destino} - ${c.estado_destino}` : c.estado_destino;
+                    const m3Text = m3 > 0 ? ` · ${m3.toFixed(1).replace(".",",")} m³` : "";
                     return (
                       <div key={c.id}
-                        className={`text-[10px] leading-tight px-1.5 py-0.5 rounded truncate ${chipFor(c)}`}
-                        title={`${c.numero} · ${cidade}${m3 > 0 ? ` · ${m3.toFixed(1).replace(".",",")} m³` : ""} · ${c.motorista}`}>
-                        <span className="truncate">{cidade}</span>
+                        className={`text-[10px] leading-tight px-1.5 py-0.5 rounded truncate font-bold text-black ${chipFor(c)}`}
+                        title={`${c.numero} · ${cidade}${m3Text} · ${c.motorista}`}>
+                        <span className="truncate">#{c.numero} · {cidade}{m3Text}</span>
                       </div>
                     );
                   })}
