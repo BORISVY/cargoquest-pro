@@ -167,11 +167,10 @@ function CalendarioPage() {
         <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">Calendário de Cargas</h1>
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center gap-2 text-[10px] sm:text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-sky-500" />Agendada</span>
-            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-amber-400" />Andamento</span>
-            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-emerald-500" />Fechada</span>
-            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-rose-500" />Atrasada</span>
-            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-amber-300" />Feriado</span>
+            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-blue-600" />Aberta</span>
+            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-amber-500" />Fechada</span>
+            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-emerald-500" />Carregada</span>
+            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-red-500" />Feriado</span>
           </div>
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setCursor(new Date(year, month - 1, 1))}><ChevronLeft className="h-4 w-4" /></Button>
           <div className="font-semibold text-sm w-36 text-center">{MONTHS[month]} {year}</div>
