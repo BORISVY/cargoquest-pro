@@ -20,7 +20,7 @@ export interface Carga {
   motorista: string;
   data_programada: string;
   data_efetiva: string | null;
-  status: "aberta" | "fechada";
+  status: "aberta" | "fechada" | "carregada";
   percentual: number;
   metros_cubicos: number;
   km: number;
@@ -162,6 +162,7 @@ export function CargaDialog({ open, onOpenChange, carga, profile, onSaved }: Pro
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="aberta">Aberta</SelectItem>
+                <SelectItem value="carregada">Carregada</SelectItem>
                 <SelectItem value="fechada">Fechada</SelectItem>
               </SelectContent>
             </Select>

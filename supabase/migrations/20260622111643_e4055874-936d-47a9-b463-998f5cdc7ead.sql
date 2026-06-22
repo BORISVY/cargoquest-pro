@@ -1,0 +1,1 @@
+ALTER TYPE public.carga_status ADD VALUE IF NOT EXISTS 'carregada';

@@ -84,22 +84,19 @@ function CalendarioPage() {
   const today = new Date().toISOString().slice(0,10);
 
   const chipFor = (c: Carga) => {
-    if (c.status === "fechada") return "bg-emerald-100 text-emerald-900 dark:bg-emerald-500/15 dark:text-emerald-200";
-    if (c.data_programada < today) return "bg-rose-100 text-rose-900 dark:bg-rose-500/15 dark:text-rose-200";
-    if (c.percentual > 0) return "bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200";
-    return "bg-sky-100 text-sky-900 dark:bg-sky-500/15 dark:text-sky-200";
+    if (c.status === "carregada") return "bg-emerald-200 text-emerald-950";
+    if (c.status === "fechada") return "bg-amber-200 text-amber-950";
+    return "bg-blue-200 text-blue-950";
   };
   const tagFor = (c: Carga) => {
-    if (c.status === "fechada") return "bg-emerald-500";
-    if (c.data_programada < today) return "bg-rose-500";
-    if (c.percentual > 0) return "bg-amber-400";
-    return "bg-sky-500";
+    if (c.status === "carregada") return "bg-emerald-500";
+    if (c.status === "fechada") return "bg-amber-500";
+    return "bg-blue-600";
   };
   const statusLabel = (c: Carga) => {
-    if (c.status === "fechada") return { txt: "Fechada", cls: "bg-emerald-500" };
-    if (c.data_programada < today) return { txt: "Atrasada", cls: "bg-rose-500" };
-    if (c.percentual > 0) return { txt: "Andamento", cls: "bg-amber-400" };
-    return { txt: "Agendada", cls: "bg-sky-500" };
+    if (c.status === "carregada") return { txt: "Carregada", cls: "bg-emerald-500" };
+    if (c.status === "fechada") return { txt: "Fechada", cls: "bg-amber-500" };
+    return { txt: "Aberta", cls: "bg-blue-600" };
   };
 
   const openDay = (dateKey: string) => { setDayOpen(dateKey); setDraftOrder(null); };
@@ -170,11 +167,10 @@ function CalendarioPage() {
         <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">Calendário de Cargas</h1>
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center gap-2 text-[10px] sm:text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-sky-500" />Agendada</span>
-            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-amber-400" />Andamento</span>
-            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-emerald-500" />Fechada</span>
-            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-rose-500" />Atrasada</span>
-            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-amber-300" />Feriado</span>
+            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-blue-600" />Aberta</span>
+            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-amber-500" />Fechada</span>
+            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-emerald-500" />Carregada</span>
+            <span className="inline-flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-red-500" />Feriado</span>
           </div>
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setCursor(new Date(year, month - 1, 1))}><ChevronLeft className="h-4 w-4" /></Button>
           <div className="font-semibold text-sm w-36 text-center">{MONTHS[month]} {year}</div>
@@ -205,22 +201,23 @@ function CalendarioPage() {
               >
                 <div className="flex items-center justify-between mb-1 shrink-0">
                   <span className={`text-xs font-semibold ${isToday ? "text-primary" : "text-foreground/80"}`}>{d}</span>
-                  {holiday && <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-400" title={holiday} />}
+                  {holiday && <span className="inline-block w-1.5 h-1.5 rounded-full bg-red-500" title={holiday} />}
                 </div>
                 <div className="flex-1 overflow-hidden space-y-1 min-h-0">
                   {holiday && (
-                    <div className="text-[10px] leading-tight px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200 truncate" title={holiday}>
+                    <div className="text-[10px] leading-tight px-1.5 py-0.5 rounded bg-red-100 text-red-900 truncate font-bold" title={holiday}>
                       {holiday}
                     </div>
                   )}
                   {items.slice(0, 4).map(c => {
                     const m3 = Number(c.metros_cubicos) || 0;
                     const cidade = c.cidade_destino ? `${c.cidade_destino} - ${c.estado_destino}` : c.estado_destino;
+                    const m3Text = m3 > 0 ? ` · ${m3.toFixed(1).replace(".",",")} m³` : "";
                     return (
                       <div key={c.id}
-                        className={`text-[10px] leading-tight px-1.5 py-0.5 rounded truncate ${chipFor(c)}`}
-                        title={`${c.numero} · ${cidade}${m3 > 0 ? ` · ${m3.toFixed(1).replace(".",",")} m³` : ""} · ${c.motorista}`}>
-                        <span className="truncate">{cidade}</span>
+                        className={`text-[10px] leading-tight px-1.5 py-0.5 rounded truncate font-bold text-black ${chipFor(c)}`}
+                        title={`${c.numero} · ${cidade}${m3Text} · ${c.motorista}`}>
+                        <span className="truncate">#{c.numero} · {cidade}{m3Text}</span>
                       </div>
                     );
                   })}
@@ -239,7 +236,7 @@ function CalendarioPage() {
             <DialogTitle className="flex items-center gap-2">
               <CalIcon className="h-5 w-5 text-primary" />
               {dayOpen && fmtDayLong(dayOpen)}
-              {dayHoliday && <Badge className="bg-amber-100 text-amber-900 hover:bg-amber-100 ml-2">{dayHoliday}</Badge>}
+              {dayHoliday && <Badge className="bg-red-100 text-red-900 hover:bg-red-100 ml-2">{dayHoliday}</Badge>}
             </DialogTitle>
             <DialogDescription>
               {dayItems.length === 0
