@@ -199,6 +199,7 @@ function CargasPage() {
               <SelectItem value="todas">Todas</SelectItem>
               <SelectItem value="aberta">Apenas abertas</SelectItem>
               <SelectItem value="fechada">Apenas fechadas</SelectItem>
+              <SelectItem value="carregada">Apenas carregadas</SelectItem>
             </SelectContent>
           </Select>
           <Select value={estadoF} onValueChange={setEstadoF}>
