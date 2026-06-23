@@ -32,7 +32,7 @@ function CargasPage() {
   const { profile, canEditCargas, canSeeValor } = useAuth();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Carga | null>(null);
-  const [statusFilter, setStatusFilter] = useState<"aberta" | "fechada" | "todas">("todas");
+  const [statusFilter, setStatusFilter] = useState<"aberta" | "fechada" | "carregada" | "todas">("todas");
   const [search, setSearch] = useState("");
   const [motoristaF, setMotoristaF] = useState("");
   const [estadoF, setEstadoF] = useState<string>("todos");
