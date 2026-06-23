@@ -165,10 +165,9 @@ function CargasPage() {
   };
 
   const statusBadge = (c: Carga) => {
-    if (c.status === "fechada") return <Badge className="bg-success text-success-foreground">Fechada</Badge>;
-    const today = new Date().toISOString().slice(0,10);
-    if (c.data_programada < today) return <Badge className="bg-destructive text-destructive-foreground">Atrasada</Badge>;
-    return <Badge className="bg-info text-info-foreground">Agendada</Badge>;
+    if (c.status === "fechada") return <Badge className="bg-amber-200 text-amber-950 hover:bg-amber-200">Fechada</Badge>;
+    if (c.status === "carregada") return <Badge className="bg-emerald-200 text-emerald-950 hover:bg-emerald-200">Carregada</Badge>;
+    return <Badge className="bg-blue-200 text-blue-950 hover:bg-blue-200">Aberta</Badge>;
   };
 
   if (!profile) return null;
