@@ -17,6 +17,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppUsuariosRouteImport } from './routes/app.usuarios'
 import { Route as AppNotificacoesRouteImport } from './routes/app.notificacoes'
+import { Route as AppFeriadosRouteImport } from './routes/app.feriados'
 import { Route as AppDashboardRouteImport } from './routes/app.dashboard'
 import { Route as AppCargasRouteImport } from './routes/app.cargas'
 import { Route as AppCalendarioRouteImport } from './routes/app.calendario'
@@ -62,6 +63,11 @@ const AppNotificacoesRoute = AppNotificacoesRouteImport.update({
   path: '/notificacoes',
   getParentRoute: () => AppRoute,
 } as any)
+const AppFeriadosRoute = AppFeriadosRouteImport.update({
+  id: '/feriados',
+  path: '/feriados',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/app/calendario': typeof AppCalendarioRoute
   '/app/cargas': typeof AppCargasRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/feriados': typeof AppFeriadosRoute
   '/app/notificacoes': typeof AppNotificacoesRoute
   '/app/usuarios': typeof AppUsuariosRoute
   '/app/': typeof AppIndexRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/app/calendario': typeof AppCalendarioRoute
   '/app/cargas': typeof AppCargasRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/feriados': typeof AppFeriadosRoute
   '/app/notificacoes': typeof AppNotificacoesRoute
   '/app/usuarios': typeof AppUsuariosRoute
   '/app': typeof AppIndexRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/app/calendario': typeof AppCalendarioRoute
   '/app/cargas': typeof AppCargasRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/feriados': typeof AppFeriadosRoute
   '/app/notificacoes': typeof AppNotificacoesRoute
   '/app/usuarios': typeof AppUsuariosRoute
   '/app/': typeof AppIndexRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/app/calendario'
     | '/app/cargas'
     | '/app/dashboard'
+    | '/app/feriados'
     | '/app/notificacoes'
     | '/app/usuarios'
     | '/app/'
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/app/calendario'
     | '/app/cargas'
     | '/app/dashboard'
+    | '/app/feriados'
     | '/app/notificacoes'
     | '/app/usuarios'
     | '/app'
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
     | '/app/calendario'
     | '/app/cargas'
     | '/app/dashboard'
+    | '/app/feriados'
     | '/app/notificacoes'
     | '/app/usuarios'
     | '/app/'
@@ -235,6 +247,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppNotificacoesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/feriados': {
+      id: '/app/feriados'
+      path: '/feriados'
+      fullPath: '/app/feriados'
+      preLoaderRoute: typeof AppFeriadosRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/dashboard': {
       id: '/app/dashboard'
       path: '/dashboard'
@@ -271,6 +290,7 @@ interface AppRouteChildren {
   AppCalendarioRoute: typeof AppCalendarioRoute
   AppCargasRoute: typeof AppCargasRoute
   AppDashboardRoute: typeof AppDashboardRoute
+  AppFeriadosRoute: typeof AppFeriadosRoute
   AppNotificacoesRoute: typeof AppNotificacoesRoute
   AppUsuariosRoute: typeof AppUsuariosRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -281,6 +301,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCalendarioRoute: AppCalendarioRoute,
   AppCargasRoute: AppCargasRoute,
   AppDashboardRoute: AppDashboardRoute,
+  AppFeriadosRoute: AppFeriadosRoute,
   AppNotificacoesRoute: AppNotificacoesRoute,
   AppUsuariosRoute: AppUsuariosRoute,
   AppIndexRoute: AppIndexRoute,
