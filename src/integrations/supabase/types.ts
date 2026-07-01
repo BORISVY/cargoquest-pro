@@ -142,6 +142,42 @@ export type Database = {
         }
         Relationships: []
       }
+      feriados: {
+        Row: {
+          cidade: string | null
+          created_at: string
+          created_by: string | null
+          data: string
+          id: string
+          nome: string
+          observacoes: string | null
+          tipo: string
+          updated_at: string
+        }
+        Insert: {
+          cidade?: string | null
+          created_at?: string
+          created_by?: string | null
+          data: string
+          id?: string
+          nome: string
+          observacoes?: string | null
+          tipo?: string
+          updated_at?: string
+        }
+        Update: {
+          cidade?: string | null
+          created_at?: string
+          created_by?: string | null
+          data?: string
+          id?: string
+          nome?: string
+          observacoes?: string | null
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           created_at: string
