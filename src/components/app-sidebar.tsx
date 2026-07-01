@@ -1,5 +1,5 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { Truck, Calendar, LayoutDashboard, Users, ShieldCheck, Bell, LogOut } from "lucide-react";
+import { Truck, Calendar, LayoutDashboard, Users, ShieldCheck, Bell, LogOut, CalendarDays } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent,
   SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar,
@@ -26,6 +26,7 @@ export function AppSidebar({ profile, pendingCount = 0, notifCount = 0 }: Props)
     { url: "/app/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { url: "/app/notificacoes", label: "Notificações", icon: Bell, badge: notifCount },
     ...(isAdmin ? [
+      { url: "/app/feriados", label: "Feriados", icon: CalendarDays },
       { url: "/app/usuarios", label: "Usuários", icon: Users, badge: pendingCount },
       { url: "/app/auditoria", label: "Auditoria", icon: ShieldCheck },
     ] : []),
