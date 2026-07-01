@@ -60,6 +60,14 @@ function CalendarioPage() {
     },
   });
 
+  const { data: feriadosCustom = [] } = useQuery({
+    queryKey: ["feriados-cal"],
+    queryFn: async () => {
+      const { data } = await supabase.from("feriados").select("data,nome");
+      return (data ?? []) as { data: string; nome: string }[];
+    },
+  });
+
   const byDay = useMemo(() => {
     const m = new Map<string, Carga[]>();
     cargas.forEach(c => {
@@ -73,7 +81,14 @@ function CalendarioPage() {
 
   const year = cursor.getFullYear();
   const month = cursor.getMonth();
-  const holidays = useMemo(() => feriadosBR(year), [year]);
+  const holidays = useMemo(() => {
+    const base = new Map(feriadosBR(year));
+    feriadosCustom.forEach(f => {
+      const existing = base.get(f.data);
+      base.set(f.data, existing ? `${existing} · ${f.nome}` : f.nome);
+    });
+    return base;
+  }, [year, feriadosCustom]);
   const first = new Date(year, month, 1);
   const startDay = first.getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
