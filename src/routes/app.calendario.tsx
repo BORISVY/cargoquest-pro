@@ -84,8 +84,11 @@ function CalendarioPage() {
   const holidays = useMemo(() => {
     const base = new Map(feriadosBR(year));
     feriadosCustom.forEach(f => {
-      const existing = base.get(f.data);
-      base.set(f.data, existing ? `${existing} · ${f.nome}` : f.nome);
+      // Feriados customizados se repetem todos os anos no mesmo dia/mês
+      const mmdd = f.data.slice(5); // "MM-DD"
+      const key = `${year}-${mmdd}`;
+      const existing = base.get(key);
+      base.set(key, existing ? `${existing} · ${f.nome}` : f.nome);
     });
     return base;
   }, [year, feriadosCustom]);
