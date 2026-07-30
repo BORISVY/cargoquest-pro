@@ -200,15 +200,36 @@ function CargasPage() {
             <Search className="h-4 w-4 absolute left-2 top-2.5 text-muted-foreground" />
             <Input className="pl-8" placeholder="Buscar nº, motorista, cidade..." value={search} onChange={e => setSearch(e.target.value)} />
           </div>
-          <Select value={statusFilter} onValueChange={v => setStatusFilter(v as any)}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="todas">Todas</SelectItem>
-              <SelectItem value="aberta">Apenas abertas</SelectItem>
-              <SelectItem value="fechada">Apenas fechadas</SelectItem>
-              <SelectItem value="carregada">Apenas carregadas</SelectItem>
-            </SelectContent>
-          </Select>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="justify-between font-normal">
+                <span className="truncate">
+                  {statusFilter.length === 0
+                    ? "Todos os status"
+                    : STATUS_OPTS.filter(o => statusFilter.includes(o.value)).map(o => o.label).join(", ")}
+                </span>
+                <ChevronDown className="h-4 w-4 opacity-50 shrink-0" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-52 bg-popover">
+              <DropdownMenuLabel>Status</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {STATUS_OPTS.map(o => (
+                <DropdownMenuCheckboxItem
+                  key={o.value}
+                  checked={statusFilter.includes(o.value)}
+                  onSelect={e => e.preventDefault()}
+                  onCheckedChange={(chk) =>
+                    setStatusFilter(prev => chk ? [...prev, o.value] : prev.filter(v => v !== o.value))
+                  }
+                >
+                  {o.label}
+                </DropdownMenuCheckboxItem>
+              ))}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => setStatusFilter([])}>Limpar (mostrar todas)</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <Select value={estadoF} onValueChange={setEstadoF}>
             <SelectTrigger><SelectValue placeholder="Estado" /></SelectTrigger>
             <SelectContent>
