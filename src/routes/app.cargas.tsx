@@ -27,12 +27,19 @@ export const Route = createFileRoute("/app/cargas")({
 type SortKey = "numero" | "data_programada" | "motorista" | "estado_destino" | "valor";
 type ReportSort = "numero" | "data_programada";
 type ReportFormat = "pdf" | "excel" | "print";
+type Status = "aberta" | "fechada" | "carregada";
+
+const STATUS_OPTS: { value: Status; label: string }[] = [
+  { value: "aberta", label: "Abertas" },
+  { value: "fechada", label: "Fechadas" },
+  { value: "carregada", label: "Carregadas" },
+];
 
 function CargasPage() {
   const { profile, canEditCargas, canSeeValor } = useAuth();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Carga | null>(null);
-  const [statusFilter, setStatusFilter] = useState<"aberta" | "fechada" | "carregada" | "todas">("todas");
+  const [statusFilter, setStatusFilter] = useState<Status[]>([]);
   const [search, setSearch] = useState("");
   const [motoristaF, setMotoristaF] = useState("");
   const [estadoF, setEstadoF] = useState<string>("todos");
