@@ -10,8 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Plus, MoreVertical, Pencil, Trash2, Download, FileText, Search, ArrowUpDown, History, Printer } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuCheckboxItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { Plus, MoreVertical, Pencil, Trash2, Download, FileText, Search, ArrowUpDown, History, Printer, ChevronDown } from "lucide-react";
 import { CargaDialog, type Carga } from "@/components/carga-dialog";
 import { fmtBRL, fmtNum, fmtDate, ESTADOS_BR } from "@/lib/format";
 import { toast } from "sonner";
