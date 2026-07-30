@@ -10,8 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Plus, MoreVertical, Pencil, Trash2, Download, FileText, Search, ArrowUpDown, History, Printer } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuCheckboxItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { Plus, MoreVertical, Pencil, Trash2, Download, FileText, Search, ArrowUpDown, History, Printer, ChevronDown } from "lucide-react";
 import { CargaDialog, type Carga } from "@/components/carga-dialog";
 import { fmtBRL, fmtNum, fmtDate, ESTADOS_BR } from "@/lib/format";
 import { toast } from "sonner";
@@ -27,12 +27,19 @@ export const Route = createFileRoute("/app/cargas")({
 type SortKey = "numero" | "data_programada" | "motorista" | "estado_destino" | "valor";
 type ReportSort = "numero" | "data_programada";
 type ReportFormat = "pdf" | "excel" | "print";
+type Status = "aberta" | "fechada" | "carregada";
+
+const STATUS_OPTS: { value: Status; label: string }[] = [
+  { value: "aberta", label: "Abertas" },
+  { value: "fechada", label: "Fechadas" },
+  { value: "carregada", label: "Carregadas" },
+];
 
 function CargasPage() {
   const { profile, canEditCargas, canSeeValor } = useAuth();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Carga | null>(null);
-  const [statusFilter, setStatusFilter] = useState<"aberta" | "fechada" | "carregada" | "todas">("todas");
+  const [statusFilter, setStatusFilter] = useState<Status[]>([]);
   const [search, setSearch] = useState("");
   const [motoristaF, setMotoristaF] = useState("");
   const [estadoF, setEstadoF] = useState<string>("todos");
@@ -57,7 +64,7 @@ function CargasPage() {
 
   const filtered = useMemo(() => {
     let arr = [...cargas];
-    if (statusFilter !== "todas") arr = arr.filter(c => c.status === statusFilter);
+    if (statusFilter.length > 0) arr = arr.filter(c => statusFilter.includes(c.status as Status));
     if (search) {
       const s = search.toLowerCase();
       arr = arr.filter(c => c.numero.toLowerCase().includes(s) || c.motorista.toLowerCase().includes(s) || c.estado_destino.toLowerCase().includes(s) || (c.cidade_destino ?? "").toLowerCase().includes(s));
@@ -193,15 +200,36 @@ function CargasPage() {
             <Search className="h-4 w-4 absolute left-2 top-2.5 text-muted-foreground" />
             <Input className="pl-8" placeholder="Buscar nº, motorista, cidade..." value={search} onChange={e => setSearch(e.target.value)} />
           </div>
-          <Select value={statusFilter} onValueChange={v => setStatusFilter(v as any)}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="todas">Todas</SelectItem>
-              <SelectItem value="aberta">Apenas abertas</SelectItem>
-              <SelectItem value="fechada">Apenas fechadas</SelectItem>
-              <SelectItem value="carregada">Apenas carregadas</SelectItem>
-            </SelectContent>
-          </Select>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="justify-between font-normal">
+                <span className="truncate">
+                  {statusFilter.length === 0
+                    ? "Todos os status"
+                    : STATUS_OPTS.filter(o => statusFilter.includes(o.value)).map(o => o.label).join(", ")}
+                </span>
+                <ChevronDown className="h-4 w-4 opacity-50 shrink-0" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-52 bg-popover">
+              <DropdownMenuLabel>Status</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {STATUS_OPTS.map(o => (
+                <DropdownMenuCheckboxItem
+                  key={o.value}
+                  checked={statusFilter.includes(o.value)}
+                  onSelect={e => e.preventDefault()}
+                  onCheckedChange={(chk) =>
+                    setStatusFilter(prev => chk ? [...prev, o.value] : prev.filter(v => v !== o.value))
+                  }
+                >
+                  {o.label}
+                </DropdownMenuCheckboxItem>
+              ))}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => setStatusFilter([])}>Limpar (mostrar todas)</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <Select value={estadoF} onValueChange={setEstadoF}>
             <SelectTrigger><SelectValue placeholder="Estado" /></SelectTrigger>
             <SelectContent>
