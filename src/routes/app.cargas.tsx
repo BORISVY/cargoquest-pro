@@ -64,7 +64,7 @@ function CargasPage() {
 
   const filtered = useMemo(() => {
     let arr = [...cargas];
-    if (statusFilter !== "todas") arr = arr.filter(c => c.status === statusFilter);
+    if (statusFilter.length > 0) arr = arr.filter(c => statusFilter.includes(c.status as Status));
     if (search) {
       const s = search.toLowerCase();
       arr = arr.filter(c => c.numero.toLowerCase().includes(s) || c.motorista.toLowerCase().includes(s) || c.estado_destino.toLowerCase().includes(s) || (c.cidade_destino ?? "").toLowerCase().includes(s));
