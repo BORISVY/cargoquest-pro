@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { friendlyDbError } from "@/lib/db-errors";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -52,6 +52,40 @@ function CargasPage() {
   const [historyOpen, setHistoryOpen] = useState<Carga | null>(null);
   const [reportOpen, setReportOpen] = useState<ReportFormat | null>(null);
   const [reportSort, setReportSort] = useState<ReportSort>("data_programada");
+
+  // Filtros persistidos por usuário
+  const storageKey = profile ? `cargas-filtros:${profile.id}` : null;
+  const [filtersLoaded, setFiltersLoaded] = useState(false);
+
+  useEffect(() => {
+    if (!storageKey) return;
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (raw) {
+        const f = JSON.parse(raw);
+        if (Array.isArray(f.statusFilter)) setStatusFilter(f.statusFilter);
+        if (typeof f.search === "string") setSearch(f.search);
+        if (typeof f.motoristaF === "string") setMotoristaF(f.motoristaF);
+        if (typeof f.estadoF === "string") setEstadoF(f.estadoF);
+        if (typeof f.periodoIni === "string") setPeriodoIni(f.periodoIni);
+        if (typeof f.periodoFim === "string") setPeriodoFim(f.periodoFim);
+        if (typeof f.valorMin === "string") setValorMin(f.valorMin);
+        if (typeof f.valorMax === "string") setValorMax(f.valorMax);
+        if (typeof f.sortBy === "string") setSortBy(f.sortBy);
+        if (f.sortDir === "asc" || f.sortDir === "desc") setSortDir(f.sortDir);
+      }
+    } catch {}
+    setFiltersLoaded(true);
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (!storageKey || !filtersLoaded) return;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({
+        statusFilter, search, motoristaF, estadoF, periodoIni, periodoFim, valorMin, valorMax, sortBy, sortDir,
+      }));
+    } catch {}
+  }, [storageKey, filtersLoaded, statusFilter, search, motoristaF, estadoF, periodoIni, periodoFim, valorMin, valorMax, sortBy, sortDir]);
 
   const { data: cargas = [], refetch, isLoading } = useQuery({
     queryKey: ["cargas"],
