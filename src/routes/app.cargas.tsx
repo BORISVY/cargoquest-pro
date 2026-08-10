@@ -292,14 +292,15 @@ function CargasPage() {
                 <TableHead>Status</TableHead>
                 <TableHead>m³</TableHead>
                 <TableHead className="cursor-pointer" onClick={() => toggleSort("data_programada")}>Programada</TableHead>
+                <TableHead>KM</TableHead>
                 {canSeeValor && <TableHead className="cursor-pointer" onClick={() => toggleSort("valor")}>Valor</TableHead>}
                 <TableHead>Agend.</TableHead>
                 <TableHead className="w-12"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {isLoading && <TableRow><TableCell colSpan={9} className="text-center py-8 text-muted-foreground">Carregando...</TableCell></TableRow>}
-              {!isLoading && filtered.length === 0 && <TableRow><TableCell colSpan={9} className="text-center py-8 text-muted-foreground">Nenhuma carga encontrada</TableCell></TableRow>}
+              {isLoading && <TableRow><TableCell colSpan={10} className="text-center py-8 text-muted-foreground">Carregando...</TableCell></TableRow>}
+              {!isLoading && filtered.length === 0 && <TableRow><TableCell colSpan={10} className="text-center py-8 text-muted-foreground">Nenhuma carga encontrada</TableCell></TableRow>}
               {filtered.map(c => (
                 <TableRow key={c.id} className="hover:bg-accent/30">
                   <TableCell className="font-mono font-semibold">{c.numero}</TableCell>
@@ -308,6 +309,7 @@ function CargasPage() {
                   <TableCell>{statusBadge(c)}</TableCell>
                   <TableCell>{fmtNum(c.metros_cubicos)}</TableCell>
                   <TableCell>{fmtDate(c.data_programada)}</TableCell>
+                  <TableCell>{c.km ? fmtNum(c.km) : "—"}</TableCell>
                   {canSeeValor && <TableCell className="font-medium">{fmtBRL(c.valor)}</TableCell>}
                   <TableCell className="max-w-[180px] truncate text-xs text-muted-foreground">{c.agendamentos ?? "—"}</TableCell>
                   <TableCell>
