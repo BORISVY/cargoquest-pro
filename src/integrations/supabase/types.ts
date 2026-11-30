@@ -142,6 +142,30 @@ export type Database = {
         }
         Relationships: []
       }
+      destinatarios_whatsapp: {
+        Row: {
+          ativo: boolean | null
+          criado_em: string
+          id: string
+          nome: string | null
+          numero: string
+        }
+        Insert: {
+          ativo?: boolean | null
+          criado_em?: string
+          id?: string
+          nome?: string | null
+          numero: string
+        }
+        Update: {
+          ativo?: boolean | null
+          criado_em?: string
+          id?: string
+          nome?: string | null
+          numero?: string
+        }
+        Relationships: []
+      }
       feriados: {
         Row: {
           cidade: string | null
@@ -177,6 +201,53 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      notificacoes_whatsapp_carga: {
+        Row: {
+          carga_id: string
+          criado_em: string
+          enviado_em: string | null
+          erro: string | null
+          id: string
+          metragem_cubica: number | null
+          motorista: string | null
+          numero: string
+          regiao: string | null
+          status: string
+        }
+        Insert: {
+          carga_id: string
+          criado_em?: string
+          enviado_em?: string | null
+          erro?: string | null
+          id?: string
+          metragem_cubica?: number | null
+          motorista?: string | null
+          numero: string
+          regiao?: string | null
+          status?: string
+        }
+        Update: {
+          carga_id?: string
+          criado_em?: string
+          enviado_em?: string | null
+          erro?: string | null
+          id?: string
+          metragem_cubica?: number | null
+          motorista?: string | null
+          numero?: string
+          regiao?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notificacoes_whatsapp_carga_carga_id_fkey"
+            columns: ["carga_id"]
+            isOneToOne: false
+            referencedRelation: "cargas"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       notifications: {
         Row: {
