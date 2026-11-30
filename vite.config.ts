@@ -13,6 +13,26 @@ import { mergeConfig, type BuildOptions, type Plugin } from "vite";
 const startVite7Compatibility: Plugin = {
   name: "start-vite7-build-options",
   enforce: "post",
+  config: {
+    order: "pre",
+    handler(config) {
+      // Nitro initializes before configEnvironment. Give it Start's entries
+      // now, and prevent it from treating the root HTML as the app renderer.
+      const environments = Object.fromEntries(
+        Object.entries(config.environments ?? {}).map(([name, environment]) => {
+          const build = environment.build as
+            | (BuildOptions & { rolldownOptions?: BuildOptions["rollupOptions"] })
+            | undefined;
+          return [name, build?.rolldownOptions ? {
+            build: {
+              rollupOptions: mergeConfig(build.rollupOptions ?? {}, build.rolldownOptions),
+            },
+          } : {}];
+        }),
+      );
+      return { environments, nitro: { renderer: false } };
+    },
+  },
   configEnvironment(_name, environment) {
     const build = environment.build as
       | (BuildOptions & { rolldownOptions?: BuildOptions["rollupOptions"] })
