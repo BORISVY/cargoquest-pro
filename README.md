@@ -1,546 +1,160 @@
-# Carga Certa
+# Aviso WhatsApp — Carga Carregada
 
-Sistema de Gestão e Controle de Cargas e Viagens
+Módulo para o projeto **cargoquest-pro** (BORISVY/cargoquest-pro). Envia um aviso via WhatsApp (GOWA/OpenWA rodando neste computador) para vários números cadastrados sempre que o **status de uma muda para "Carregada"**, sem alterar as telas existentes do sistema.
 
-Objetivo
+## O que faz
 
-Desenvolver um sistema web responsivo para substituir uma planilha de controle de cargas utilizada pela empresa.
+- Quando uma carga é salva com status `Carregada` (e não estava antes), o banco de dados (Supabase) cria automaticamente uma fila de notificações — uma para cada número cadastrado.
+- Um **worker local** roda neste computador (onde o GOWA está instalado), lê essa fila e envia a mesma mensagem para todos os números via API do GOWA.
+- A mensagem inclui: **data e hora, motorista, região de entrega e metragem cúbica do caminhão**.
+- O aviso dispara **uma única vez**, na transição para `Carregada`. Não repete se você salvar a carga novamente já carregada.
 
-O sistema deverá possuir controle de usuários, permissões de acesso, cadastro e acompanhamento de cargas, visualização em calendário, dashboard gerencial e filtros avançados.
+## Estrutura
 
--Tecnologias
-
-Criar uma aplicação moderna, responsiva e profissional.
-
--Requisitos técnicos
-
- Sistema Web
-
- Responsivo para computador, tablet e celular
-
- Banco de dados relacional
-
- Autenticação por e-mail e senha
-
- Controle de permissões
-
- Dashboard interativo
-
- Calendário integrado
-
- Interface moderna e intuitiva
-
- Tema profissional corporativo
-
--Controle de Usuários
-
-Cadastro
-
-O sistema deverá possuir:
-
- Tela de Login
-
- Tela de Cadastro
-
- Recuperação de Senha
-
-Primeiro Usuário
-
-O primeiro usuário cadastrado no sistema será automaticamente definido como:
-
-Administrador Master
-
-Permissões:
-
- Acesso total ao sistema
-
- Cadastro de usuários
-
- Aprovação de usuários
-
- Alteração de permissões
-
- Exclusão de usuários
-
- Visualização de valores financeiros
-
- Acesso a todas as telas e relatórios
-
-Aprovação de Usuários
-
-Quando um novo usuário realizar cadastro:
-
-Status inicial:
-
- Pendente
-
-Enquanto estiver pendente:
-
- Não poderá acessar o sistema
-
-Ao tentar acessar:
-
-Mensagem:
-
-"Seu cadastro está aguardando aprovação do administrador."
-
-Notificação ao Administrador
-
-Sempre que um novo usuário se cadastrar:
-
-O administrador receberá uma notificação informando:
-
- Nome do usuário
-
- E-mail
-
- Data de cadastro
-
-Com botões:
-
- Aprovar
-
- Rejeitar
-
-Tipos de Permissão
-
-1. Administrador
-
-Pode:
-
- Fazer tudo no sistema
-
- Gerenciar usuários
-
- Ver valores financeiros
-
- Editar permissões
-
-2. Usuário Especial
-
-Pode:
-
- Cadastrar cargas
-
- Editar cargas
-
- Excluir cargas
-
- Visualizar valores financeiros
-
- Utilizar calendário
-
- Utilizar dashboard
-
-Não pode:
-
- Gerenciar usuários
-
-3. Usuário Padrão
-
-Pode:
-
- Apenas visualizar informações
-
-Não pode:
-
- Criar cargas
-
- Editar cargas
-
- Excluir cargas
-
- Ver valores financeiros
-
- Gerenciar usuários
-
-O campo "Valor da Carga" deve ficar completamente oculto para usuários padrão.
-
-Módulo de Cargas
-
-Criar tela chamada:
-
-Cargas
-
-Listagem completa das cargas cadastradas.
-
-Campos da Carga
-
-Identificação
-
- Número da Carga (único), inserido pelo usuário
-
-Dados da Viagem
-
- Estado de Destino
-
- Cidade de Destino (opcional)
-
- Motorista
-
- Data Programada de Saída
-
- Data Efetiva de Saída (opcional)
-
-Status
-
- Aberta
-
- Fechada
-
-Percentual de Completação
-
-Campo percentual:
-
-Exemplos:
-
- 0%
-
- 25%
-
- 50%
-
- 75%
-
- 100%
-
-Exibir também em barra de progresso visual.
-
-Volume
-
- Quantidade de m³
-
-Financeiro
-
- Valor da Carga
-
-⚠️ Campo visível apenas para Administrador e Usuário Especial.
-
-Observações
-
-Campo de texto livre.
-
-Sem limite pequeno de caracteres.
-
-Permitir múltiplas linhas.
-
-Agendamentos
-
-Campo de texto livre.
-
-Usado para:
-
- Entregas futuras
-
- Reagendamentos
-
- Programações
-
-Permitir múltiplas linhas.
-
-Histórico
-
-Toda edição deverá gerar histórico:
-
-Registrar:
-
- Usuário
-
- Data
-
- Hora
-
- Alteração realizada
-
-Exemplo:
-
-"João alterou o status da carga 2503 de Aberta para Fechada."
-
-Tela de Listagem
-
-Exibir tabela com:
-
- Número da Carga
-
- Estado
-
- Motorista
-
- Status
-
- Percentual
-
- m³
-
- Data Programada
-
- Valor (apenas usuários autorizados)
-
- Agendamento resumido
-
-Filtros
-
-Filtros rápidos:
-
- Apenas cargas abertas (padrão ao abrir a tela)
-
- Apenas cargas fechadas
-
- Todas
-
-Outros filtros:
-
- Número da carga
-
- Motorista
-
- Estado
-
- Período
-
- Faixa de valor
-
- Percentual
-
- Status
-
-Ordenação
-
-Permitir ordenar por:
-
- Data
-
- Motorista
-
- Estado
-
- Valor
-
- Número da carga
-
-Calendário
-
-Criar uma tela exclusiva chamada:
-
-Calendário de Cargas
-
-Visualização mensal.
-
-Exibir todas as cargas em seus respectivos dias programados.
-
-Funcionalidades
-
-Ao clicar em uma carga:
-
-Abrir modal com:
-
- Número da carga
-
- Estado
-
- Motorista
-
- Status
-
- Percentual
-
- m³
-
- Valor (se autorizado)
-
- Observações
-
- Agendamentos
-
-Permitir:
-
- Editar diretamente pelo calendário
-
- Alterar status
-
- Alterar percentual
-
- Alterar datas
-
-Cores
-
-Sugestão:
-
- Verde = Fechada
-
- Amarelo = Em andamento
-
- Vermelho = Atrasada
-
- Azul = Agendada
-
-Dashboard
-
-Criar dashboard executivo.
-
-Permitir filtros por:
-
- Dia
-
- Semana
-
- Mês
-
- Ano
-
- Período personalizado
-
- Motorista
-
- Estado
-
-Indicadores
-
-Cards superiores:
-
-Financeiro
-
- Valor total das cargas
-
- Valor médio por carga
-
- Valor por período
-
-Operacional
-
- Total de cargas abertas
-
- Total de cargas fechadas
-
- Total de cargas em andamento
-
- Percentual concluído
-
-Motoristas
-
- Quantidade de cargas por motorista
-
- Ranking de motoristas
-
-Estados
-
- Quantidade de cargas por estado
-
- Ranking de estados
-
-Tempo
-
- Cargas por dia
-
- Cargas por semana
-
- Cargas por mês
-
-Gráficos
-
-Criar gráficos:
-
- Barras
-
- Pizza
-
- Linha temporal
-
-Notificações
-
-Criar central de notificações.
-
-Exemplos:
-
- Nova carga cadastrada
-
- Carga próxima da data de saída
-
- Novo usuário aguardando aprovação
-
- Alteração de status
-
-Auditoria
-
-Criar tela de auditoria.
-
-Registrar:
-
- Login
-
- Logout
-
- Criação
-
- Alteração
-
- Exclusão
-
-Informar:
-
- Usuário
-
- Data
-
- Hora
-
- Ação realizada
-
-Exportação
-
-Permitir exportar:
-
- Excel (.xlsx)
-
- PDF
-
-Com aplicação dos filtros utilizados.
-
-Segurança
-
- Senhas criptografadas
-
- Controle de sessão
-
- Logs de acesso
-
- Controle de permissões por perfil
-
-Diferenciais Desejados
-
- Busca instantânea
-
- Interface semelhante a sistemas ERP modernos
-
- Atualização em tempo real
-
- Dashboard visual e intuitivo
-
- Performance para milhares de cargas cadastradas
-
- Layout profissional para ambiente corporativo
-
-Observação importante: O sistema substituirá uma planilha operacional utilizada diariamente pela empresa para controle de cargas e viagens. Portanto, a velocidade de consulta, facilidade de edição e visualização rápida das cargas em aberto devem ser priorizadas na experiência do usuário.
-
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://cargoquest-pro.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/ec29491c-a2af-4520-9d5e-54f1228cc639).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
 ```
+whatsapp-carga-aviso/
+├── supabase/
+│   └── migrations/
+│       └── 20261130000000_whatsapp_carga_aviso.sql   # SQL para rodar no Supabase
+├── worker/                                          # roda neste PC (onde está o GOWA)
+│   ├── index.js
+│   ├── package.json
+│   ├── .env.example
+│   └── .gitignore
+├── .env.example
+└── README.md
+```
+
+---
+
+## Passo 1 — Suba estes arquivos no GitHub
+
+O repositório do seu sistema é `https://github.com/BORISVY/cargoquest-pro`. Você pode adicionar esta pasta como um módulo separado dentro dele, ou criar um repositório à parte. Se quiser adicionar dentro do mesmo repo:
+
+```bash
+# Clone o repositório (se ainda não tiver)
+git clone https://github.com/BORISVY/cargoquest-pro.git
+cd cargoquest-pro
+
+# Copie a pasta whatsapp-carga-aviso para dentro do repo (já está criada aqui)
+# Ou crie os arquivos diretamente dentro do repo
+
+git add whatsapp-carga-aviso/
+git commit -m "feat: aviso WhatsApp quando carga fica Carregada"
+git push origin main
+```
+
+---
+
+## Passo 2 — Execute o SQL no Supabase
+
+Acesse o **SQL Editor** do seu projeto Supabase e rode o arquivo:
+
+```
+whatsapp-carga-aviso/supabase/migrations/20261130000000_whatsapp_carga_aviso.sql
+```
+
+O script faz:
+1. Adiciona `'carregada'` ao enum `public.carga_status` (o banco só tinha `aberta` e `fechada`)
+2. Cria a tabela `destinatarios_whatsapp` (números que recebem o aviso)
+3. Cria a tabela `notificacoes_whatsapp_carga` (fila de envios com status pendente/enviado/erro)
+4. Cria uma **trigger** que dispara automaticamente quando o status da carga muda para `carregada`
+5. Insere dois números de exemplo (edite ou apague depois)
+
+Cadastre os números reais diretamente no Supabase (Table Editor ou SQL):
+
+```sql
+insert into public.destinatarios_whatsapp (numero, nome) values
+  ('5511999999999', 'Motorista João'),
+  ('5511988888888', 'Filial Centro')
+on conflict (numero) do nothing;
+```
+
+Use o formato com DDD e código do país, sem o `+`. Exemplo: `5511999999999`.
+
+---
+
+## Passo 3 — Configure e rode o worker neste computador
+
+O worker precisa rodar **nesta máquina** (onde o WhatsApp Business e o GOWA/OpenWA estão instalados), pois ele acessa a API local do GOWA (`http://localhost`).
+
+### 3.1 Instale dependências
+
+```bash
+cd whatsapp-carga-aviso/worker
+npm install
+```
+
+### 3.2 Configure o .env
+
+Copie o exemplo e preencha com seus dados:
+
+```bash
+copy .env.example .env
+```
+
+Edite o arquivo `.env`:
+
+```env
+SUPABASE_URL=https://seu-projeto.supabase.co
+SUPABASE_KEY=sua-chave-anon-ou-service-role-do-supabase
+GOWA_BASE_URL=http://localhost:8080
+GOWA_SEND_ENDPOINT=/api/send
+POLL_INTERVAL=5000
+```
+
+- `SUPABASE_URL` e `SUPABASE_KEY`: pegue nas Configurações > API do seu projeto Supabase.
+- `GOWA_BASE_URL`: endereço onde o GOWA está rodando neste PC (geralmente `http://localhost:8080`).
+- `GOWA_SEND_ENDPOINT`: caminho do endpoint de envio do seu GOWA (`/api/send` é o padrão). Ajuste se sua versão usar outro caminho.
+- `POLL_INTERVAL`: tempo entre verificações da fila, em ms (padrão 5000 = 5 segundos).
+
+### 3.3 Rode o worker
+
+```bash
+npm start
+```
+
+O worker vai ficar rodando em segundo plano, consultando o Supabase a cada 5 segundos e enviando as mensagens pendentes via GOWA.
+
+> **Dica:** se quiser que o worker inicie automaticamente com o Windows, crie um atalho na pasta de Inicialização ou use o PM2 / NSSM para rodá-lo como serviço.
+
+---
+
+## Passo 4 — Teste
+
+1. Abre uma carga no seu sistema no Lovable.
+2. Clique em "Editar", mude o campo **Status** para `Carregada` e salve.
+3. O banco cria as linhas em `notificacoes_whatsapp_carga`.
+4. O worker lê e envia via WhatsApp para todos os números cadastrados.
+5. A mensagem recebida será algo como:
+
+```
+🚛 *Carga Carregada*
+
+📅 Data/Hora: 30/11/2026 14:30
+🚚 Motorista: João Silva
+📍 Região de entrega: São Paulo - SP
+📦 Metragem cúbica: 45.00 m³
+
+Este aviso foi enviado automaticamente pelo sistema de cargas.
+```
+
+---
+
+## Como funciona sem alterar suas telas
+
+A lógica fica toda no **banco de dados (Supabase)** e no **worker local**. Nenhuma tela, botão ou função existente do seu sistema foi modificada. Você só adiciona:
+
+- Duas tabelas novas no Supabase.
+- Uma alteração no enum `carga_status` para incluir `carregada`.
+- Uma trigger que dispara sozinha ao mudar o status.
+- Um programa pequeno rodando neste PC para enviar via GOWA.
+
+---
+
+## Requisitos
+
+- Supabase (já usado pelo projeto).
+- GOWA ou OpenWA instalado e funcionando neste computador com o WhatsApp Business da empresa.
+- Node.js instalado neste computador (para rodar o worker).
+- Os números de destino precisam ter o WhatsApp ativo.

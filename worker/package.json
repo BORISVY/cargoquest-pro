@@ -1,0 +1,13 @@
+{
+  "name": "whatsapp-carga-worker",
+  "version": "1.0.0",
+  "description": "Worker local que envia avisos WhatsApp (GOWA/OpenWA) quando uma carga fica Carregada",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "dotenv": "^16.3.0"
+  }
+}
