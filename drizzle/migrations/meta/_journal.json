@@ -8,6 +8,13 @@
       "when": 1796060955137,
       "tag": "0000_restrict_whatsapp_notif_writes",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796122212122,
+      "tag": "0001_remove_unrestricted_authenticated_whatsapp_policies",
+      "breakpoints": true
     }
   ]
 }

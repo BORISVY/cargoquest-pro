@@ -24,6 +24,7 @@ export type Database = {
           user_id: string | null
           user_nome: string | null
         }
+        ComputedFields: never
         Insert: {
           acao: string
           created_at?: string
@@ -54,6 +55,7 @@ export type Database = {
           user_id: string | null
           user_nome: string | null
         }
+        ComputedFields: never
         Insert: {
           acao: string
           alteracao: string
@@ -102,6 +104,7 @@ export type Database = {
           updated_at: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           agendamentos?: string | null
           cidade_destino?: string | null
@@ -150,6 +153,7 @@ export type Database = {
           nome: string | null
           numero: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean | null
           criado_em?: string
@@ -178,6 +182,7 @@ export type Database = {
           tipo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cidade?: string | null
           created_at?: string
@@ -215,6 +220,7 @@ export type Database = {
           regiao: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           carga_id: string
           criado_em?: string
@@ -261,6 +267,7 @@ export type Database = {
           tipo: string
           titulo: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -294,6 +301,7 @@ export type Database = {
           status: Database["public"]["Enums"]["user_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -319,6 +327,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
