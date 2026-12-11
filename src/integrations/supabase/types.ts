@@ -221,6 +221,7 @@ export type Database = {
       notificacoes_whatsapp_carga: {
         Row: {
           carga_id: string
+          chave_idempotencia: string | null
           criado_em: string
           enviado_em: string | null
           erro: string | null
@@ -236,6 +237,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           carga_id: string
+          chave_idempotencia?: string | null
           criado_em?: string
           enviado_em?: string | null
           erro?: string | null
@@ -250,6 +252,7 @@ export type Database = {
         }
         Update: {
           carga_id?: string
+          chave_idempotencia?: string | null
           criado_em?: string
           enviado_em?: string | null
           erro?: string | null
@@ -605,6 +608,10 @@ export type Database = {
           _longitude?: number
           _token: string
         }
+        Returns: Json
+      }
+      enfileirar_aviso_cliente: {
+        Args: { _carga_id: string; _entrega_id: string; _evento: string }
         Returns: Json
       }
       enfileirar_link_motorista: {

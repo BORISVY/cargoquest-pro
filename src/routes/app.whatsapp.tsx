@@ -32,6 +32,8 @@ import { friendlyDbError } from "@/lib/db-errors";
 import {
   TEMPLATE_CHAVE_CARGA_CARREGADA,
   TEMPLATE_PADRAO_CARGA_CARREGADA,
+  TEMPLATES_PADRAO,
+  TEMPLATES_WHATSAPP,
   TEMPLATE_VARIAVEIS,
   formatarNumeroWhatsapp,
   normalizarNumeroWhatsapp,
@@ -303,17 +305,21 @@ function ContatosTab() {
 
 function MensagemTab() {
   const { profile } = useAuth();
+  const [chave, setChave] = useState(TEMPLATE_CHAVE_CARGA_CARREGADA);
   const [texto, setTexto] = useState(TEMPLATE_PADRAO_CARGA_CARREGADA);
   const [saving, setSaving] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  const titulo = TEMPLATES_WHATSAPP.find((t) => t.chave === chave)?.titulo ?? chave;
+  const textoPadrao = TEMPLATES_PADRAO[chave] ?? "";
+
   const { data, isLoading, refetch } = useQuery({
-    queryKey: ["whatsapp-template", TEMPLATE_CHAVE_CARGA_CARREGADA],
+    queryKey: ["whatsapp-template", chave],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("whatsapp_templates")
         .select("*")
-        .eq("chave", TEMPLATE_CHAVE_CARGA_CARREGADA)
+        .eq("chave", chave)
         .maybeSingle();
       // Tabela ainda não criada (migration da Fase 1 não rodou): a tela
       // mostra o texto padrão e avisa, em vez de quebrar.
@@ -323,8 +329,9 @@ function MensagemTab() {
   });
 
   useEffect(() => {
-    if (data?.texto) setTexto(data.texto);
-  }, [data?.texto]);
+    setTexto(data?.texto ?? textoPadrao);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data?.texto, chave]);
 
   const inserirVariavel = (chave: string) => {
     const trecho = `{{${chave}}}`;
@@ -350,8 +357,8 @@ function MensagemTab() {
     }
     setSaving(true);
     const { error } = await supabase.from("whatsapp_templates").upsert({
-      chave: TEMPLATE_CHAVE_CARGA_CARREGADA,
-      titulo: "Carga carregada",
+      chave,
+      titulo,
       texto: texto.trim(),
       atualizado_em: new Date().toISOString(),
       atualizado_por: profile?.id ?? null,
@@ -377,10 +384,30 @@ function MensagemTab() {
         </Card>
       )}
 
+      <div className="flex items-center gap-2 flex-wrap">
+        <Label htmlFor="template-chave">Mensagem</Label>
+        <Select value={chave} onValueChange={setChave}>
+          <SelectTrigger id="template-chave" className="w-72">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {TEMPLATES_WHATSAPP.map((t) => (
+              <SelectItem key={t.chave} value={t.chave}>
+                {t.titulo}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <span className="text-xs text-muted-foreground">
+          Os 3 avisos ao cliente (Fase 5) são editados aqui; os textos valem para os próximos
+          avisos, sem precisar mexer no SQL.
+        </span>
+      </div>
+
       <div className="grid gap-3 lg:grid-cols-2">
         <Card className="p-3 space-y-3">
           <div>
-            <Label htmlFor="template">Texto da mensagem de carga carregada</Label>
+            <Label htmlFor="template">Texto da mensagem — {titulo}</Label>
             <p className="text-xs text-muted-foreground mt-1">
               Clique numa variável para inserir no texto. No WhatsApp, *texto* fica em negrito.
             </p>
@@ -415,7 +442,7 @@ function MensagemTab() {
             <Button
               variant="outline"
               type="button"
-              onClick={() => setTexto(TEMPLATE_PADRAO_CARGA_CARREGADA)}
+              onClick={() => setTexto(textoPadrao)}
               disabled={!data?.disponivel}
             >
               <RotateCcw className="h-3.5 w-3.5 mr-1" /> Restaurar padrão
@@ -429,7 +456,7 @@ function MensagemTab() {
             {templateExemplo(texto)}
           </div>
           <p className="text-xs text-muted-foreground">
-            O texto salvo vale para os próximos avisos de carga carregada.
+            O texto salvo vale para os próximos avisos de “{titulo}”.
           </p>
         </Card>
       </div>

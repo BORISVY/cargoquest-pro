@@ -21,6 +21,7 @@ import { Route as AppCargasRouteImport } from './routes/app.cargas'
 import { Route as AppDashboardRouteImport } from './routes/app.dashboard'
 import { Route as AppEntregasRouteImport } from './routes/app.entregas'
 import { Route as AppFeriadosRouteImport } from './routes/app.feriados'
+import { Route as AppMonitoramentoRouteImport } from './routes/app.monitoramento'
 import { Route as AppNotificacoesRouteImport } from './routes/app.notificacoes'
 import { Route as AppPermissoesRouteImport } from './routes/app.permissoes'
 import { Route as AppUsuariosRouteImport } from './routes/app.usuarios'
@@ -87,6 +88,11 @@ const AppFeriadosRoute = AppFeriadosRouteImport.update({
   path: '/feriados',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMonitoramentoRoute = AppMonitoramentoRouteImport.update({
+  id: '/monitoramento',
+  path: '/monitoramento',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppNotificacoesRoute = AppNotificacoesRouteImport.update({
   id: '/notificacoes',
   path: '/notificacoes',
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/app/dashboard': typeof AppDashboardRoute
   '/app/entregas': typeof AppEntregasRoute
   '/app/feriados': typeof AppFeriadosRoute
+  '/app/monitoramento': typeof AppMonitoramentoRoute
   '/app/notificacoes': typeof AppNotificacoesRoute
   '/app/permissoes': typeof AppPermissoesRoute
   '/app/usuarios': typeof AppUsuariosRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/app/dashboard': typeof AppDashboardRoute
   '/app/entregas': typeof AppEntregasRoute
   '/app/feriados': typeof AppFeriadosRoute
+  '/app/monitoramento': typeof AppMonitoramentoRoute
   '/app/notificacoes': typeof AppNotificacoesRoute
   '/app/permissoes': typeof AppPermissoesRoute
   '/app/usuarios': typeof AppUsuariosRoute
@@ -163,6 +171,7 @@ export interface FileRoutesById {
   '/app/dashboard': typeof AppDashboardRoute
   '/app/entregas': typeof AppEntregasRoute
   '/app/feriados': typeof AppFeriadosRoute
+  '/app/monitoramento': typeof AppMonitoramentoRoute
   '/app/notificacoes': typeof AppNotificacoesRoute
   '/app/permissoes': typeof AppPermissoesRoute
   '/app/usuarios': typeof AppUsuariosRoute
@@ -184,6 +193,7 @@ export interface FileRouteTypes {
     | '/app/dashboard'
     | '/app/entregas'
     | '/app/feriados'
+    | '/app/monitoramento'
     | '/app/notificacoes'
     | '/app/permissoes'
     | '/app/usuarios'
@@ -202,6 +212,7 @@ export interface FileRouteTypes {
     | '/app/dashboard'
     | '/app/entregas'
     | '/app/feriados'
+    | '/app/monitoramento'
     | '/app/notificacoes'
     | '/app/permissoes'
     | '/app/usuarios'
@@ -221,6 +232,7 @@ export interface FileRouteTypes {
     | '/app/dashboard'
     | '/app/entregas'
     | '/app/feriados'
+    | '/app/monitoramento'
     | '/app/notificacoes'
     | '/app/permissoes'
     | '/app/usuarios'
@@ -324,6 +336,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFeriadosRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/monitoramento': {
+      id: '/app/monitoramento'
+      path: '/monitoramento'
+      fullPath: '/app/monitoramento'
+      preLoaderRoute: typeof AppMonitoramentoRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/notificacoes': {
       id: '/app/notificacoes'
       path: '/notificacoes'
@@ -369,6 +388,7 @@ interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
   AppEntregasRoute: typeof AppEntregasRoute
   AppFeriadosRoute: typeof AppFeriadosRoute
+  AppMonitoramentoRoute: typeof AppMonitoramentoRoute
   AppNotificacoesRoute: typeof AppNotificacoesRoute
   AppPermissoesRoute: typeof AppPermissoesRoute
   AppUsuariosRoute: typeof AppUsuariosRoute
@@ -383,6 +403,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
   AppEntregasRoute: AppEntregasRoute,
   AppFeriadosRoute: AppFeriadosRoute,
+  AppMonitoramentoRoute: AppMonitoramentoRoute,
   AppNotificacoesRoute: AppNotificacoesRoute,
   AppPermissoesRoute: AppPermissoesRoute,
   AppUsuariosRoute: AppUsuariosRoute,

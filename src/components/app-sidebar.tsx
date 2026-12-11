@@ -10,6 +10,7 @@ import {
   CalendarDays,
   MessageCircle,
   Route,
+  Map,
   KeyRound,
 } from "lucide-react";
 import {
@@ -51,7 +52,10 @@ export function AppSidebar({
     // Entregas e rotas: permissão INDIVIDUAL, não papel — só aparece para
     // quem recebeu a concessão 'entregas_rotas' (qualquer papel).
     ...(canAccessEntregas
-      ? [{ url: "/app/entregas", label: "Entregas e rotas", icon: Route }]
+      ? [
+          { url: "/app/entregas", label: "Entregas e rotas", icon: Route },
+          { url: "/app/monitoramento", label: "Monitoramento", icon: Map },
+        ]
       : []),
     ...(isAdmin
       ? [
