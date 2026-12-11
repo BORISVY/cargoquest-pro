@@ -97,6 +97,7 @@ export type Database = {
           km: number
           metros_cubicos: number
           motorista: string
+          motorista_id: string | null
           numero: string
           observacoes: string | null
           percentual: number
@@ -117,6 +118,7 @@ export type Database = {
           km?: number
           metros_cubicos?: number
           motorista: string
+          motorista_id?: string | null
           numero: string
           observacoes?: string | null
           percentual?: number
@@ -136,6 +138,7 @@ export type Database = {
           km?: number
           metros_cubicos?: number
           motorista?: string
+          motorista_id?: string | null
           numero?: string
           observacoes?: string | null
           percentual?: number
@@ -143,7 +146,15 @@ export type Database = {
           updated_at?: string
           valor?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "cargas_motorista_id_fkey"
+            columns: ["motorista_id"]
+            isOneToOne: false
+            referencedRelation: "motoristas"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       destinatarios_whatsapp: {
         Row: {
@@ -519,12 +530,125 @@ export type Database = {
         }
         Relationships: []
       }
+      viagens_motorista: {
+        Row: {
+          carga_id: string
+          criado_em: string
+          criado_por: string | null
+          enviado_em: string | null
+          expira_em: string
+          id: string
+          iniciado_em: string | null
+          motorista_id: string
+          revogada: boolean
+          revogada_em: string | null
+          token_hash: string
+          token_prefixo: string
+        }
+        ComputedFields: never
+        Insert: {
+          carga_id: string
+          criado_em?: string
+          criado_por?: string | null
+          enviado_em?: string | null
+          expira_em?: string
+          id?: string
+          iniciado_em?: string | null
+          motorista_id: string
+          revogada?: boolean
+          revogada_em?: string | null
+          token_hash: string
+          token_prefixo: string
+        }
+        Update: {
+          carga_id?: string
+          criado_em?: string
+          criado_por?: string | null
+          enviado_em?: string | null
+          expira_em?: string
+          id?: string
+          iniciado_em?: string | null
+          motorista_id?: string
+          revogada?: boolean
+          revogada_em?: string | null
+          token_hash?: string
+          token_prefixo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "viagens_motorista_carga_id_fkey"
+            columns: ["carga_id"]
+            isOneToOne: true
+            referencedRelation: "cargas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_motorista_motorista_id_fkey"
+            columns: ["motorista_id"]
+            isOneToOne: false
+            referencedRelation: "motoristas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
       can_edit_cargas: { Args: { _user_id: string }; Returns: boolean }
+      concluir_entrega_motorista: {
+        Args: {
+          _canhoto_path: string
+          _entrega_id: string
+          _latitude?: number
+          _longitude?: number
+          _token: string
+        }
+        Returns: Json
+      }
+      enfileirar_link_motorista: {
+        Args: { _carga_id: string; _mensagem: string }
+        Returns: Json
+      }
+      gerar_link_motorista: {
+        Args: {
+          _carga_id: string
+          _dias_validade?: number
+          _motorista_id: string
+          _token_hash: string
+        }
+        Returns: Json
+      }
+      iniciar_percurso_motorista: {
+        Args: { _token: string }
+        Returns: Json
+      }
+      revogar_link_motorista: {
+        Args: { _carga_id: string }
+        Returns: boolean
+      }
+      validar_link_motorista: {
+        Args: { _token: string }
+        Returns: Json
+      }
+      viagem_por_token: {
+        Args: { _token: string }
+        Returns: {
+          carga_id: string
+          criado_em: string
+          criado_por: string | null
+          enviado_em: string | null
+          expira_em: string
+          id: string
+          iniciado_em: string | null
+          motorista_id: string
+          revogada: boolean
+          revogada_em: string | null
+          token_hash: string
+          token_prefixo: string
+        }
+      }
       has_feature_permission: {
         Args: { _feature: string; _user_id: string }
         Returns: boolean

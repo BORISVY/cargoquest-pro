@@ -68,7 +68,8 @@
 - **Geocodificação:** Nominatim (OSM) é gratuito e tem limite de uso justo;
   se um endereço não for encontrado, digite latitude/longitude à mão.
 - **Canhoto:** a coluna `canhoto_path` já existe na tabela, mas o upload da
-  foto e o link do motorista só chegam na **Fase 4** (Storage + token).
+  foto e o link do motorista só chegam na **Fase 4** (Storage + token) —
+  implementados em `docs/fase4-link-motorista.md`.
 - **RLS:** motoristas/entregas exigem a permissão individual
   `entregas_rotas` (e aprovação do usuário); a tabela de concessões só é
   gerenciada por admin, e cada usuário vê só a própria concessão. Nada é

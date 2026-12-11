@@ -25,6 +25,7 @@ import { Route as AppNotificacoesRouteImport } from './routes/app.notificacoes'
 import { Route as AppPermissoesRouteImport } from './routes/app.permissoes'
 import { Route as AppUsuariosRouteImport } from './routes/app.usuarios'
 import { Route as AppWhatsappRouteImport } from './routes/app.whatsapp'
+import { Route as EntregaTokenRouteImport } from './routes/entrega.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -106,6 +107,11 @@ const AppWhatsappRoute = AppWhatsappRouteImport.update({
   path: '/whatsapp',
   getParentRoute: () => AppRoute,
 } as any)
+const EntregaTokenRoute = EntregaTokenRouteImport.update({
+  id: '/entrega/$token',
+  path: '/entrega/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/app/permissoes': typeof AppPermissoesRoute
   '/app/usuarios': typeof AppUsuariosRoute
   '/app/whatsapp': typeof AppWhatsappRoute
+  '/entrega/$token': typeof EntregaTokenRoute
   '/app/': typeof AppIndexRoute
 }
 export interface FileRoutesByTo {
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/app/permissoes': typeof AppPermissoesRoute
   '/app/usuarios': typeof AppUsuariosRoute
   '/app/whatsapp': typeof AppWhatsappRoute
+  '/entrega/$token': typeof EntregaTokenRoute
   '/app': typeof AppIndexRoute
 }
 export interface FileRoutesById {
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/app/permissoes': typeof AppPermissoesRoute
   '/app/usuarios': typeof AppUsuariosRoute
   '/app/whatsapp': typeof AppWhatsappRoute
+  '/entrega/$token': typeof EntregaTokenRoute
   '/app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
@@ -179,6 +188,7 @@ export interface FileRouteTypes {
     | '/app/permissoes'
     | '/app/usuarios'
     | '/app/whatsapp'
+    | '/entrega/$token'
     | '/app/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -196,6 +206,7 @@ export interface FileRouteTypes {
     | '/app/permissoes'
     | '/app/usuarios'
     | '/app/whatsapp'
+    | '/entrega/$token'
     | '/app'
   id:
     | '__root__'
@@ -214,6 +225,7 @@ export interface FileRouteTypes {
     | '/app/permissoes'
     | '/app/usuarios'
     | '/app/whatsapp'
+    | '/entrega/$token'
     | '/app/'
   fileRoutesById: FileRoutesById
 }
@@ -223,6 +235,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ConfiancaRoute: typeof ConfiancaRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  EntregaTokenRoute: typeof EntregaTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -339,6 +352,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppWhatsappRouteImport
       parentRoute: typeof AppRoute
     }
+    '/entrega/$token': {
+      id: '/entrega/$token'
+      path: '/entrega/$token'
+      fullPath: '/entrega/$token'
+      preLoaderRoute: typeof EntregaTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -378,6 +398,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ConfiancaRoute: ConfiancaRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  EntregaTokenRoute: EntregaTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

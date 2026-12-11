@@ -34,10 +34,22 @@ import {
   Route as RouteIcon,
   Truck,
   Users,
+  Link2,
+  Copy,
+  Send,
+  RotateCcw,
+  Eye,
 } from "lucide-react";
 import { toast } from "sonner";
 import { friendlyDbError } from "@/lib/db-errors";
 import { normalizarNumeroWhatsapp, formatarNumeroWhatsapp } from "@/lib/whatsapp";
+import {
+  formatarExpiracao,
+  gerarTokenViagem,
+  hashTokenViagem,
+  montarLinkViagem,
+  montarMensagemLinkMotorista,
+} from "@/lib/link-motorista";
 import {
   estimarTrechos,
   formatarDistancia,
@@ -79,6 +91,8 @@ type Entrega = {
   longitude: number | null;
   contato_whatsapp: string | null;
   status: string;
+  concluida_em: string | null;
+  canhoto_path: string | null;
   distancia_km: number | null;
   tempo_minutos: number | null;
   observacoes: string | null;
@@ -180,6 +194,13 @@ function RotasTab({
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Entrega | null>(null);
+  // Link da viagem gerado nesta sessão (Fase 4): guardado aqui para o envio
+  // automático ao "Marcar em rota" — o token em claro só existe na sessão
+  // em que foi gerado.
+  const [linkParaEnvio, setLinkParaEnvio] = useState<{
+    link: string;
+    motoristaNome: string;
+  } | null>(null);
   const [form, setForm] = useState({
     cliente: "",
     endereco: "",
@@ -363,6 +384,18 @@ function RotasTab({
     refetch();
   };
 
+  const verCanhoto = async (e: Entrega) => {
+    if (!e.canhoto_path) return;
+    const { data, error } = await supabase.storage
+      .from("canhotos")
+      .createSignedUrl(e.canhoto_path, 3600);
+    if (error || !data?.signedUrl) {
+      toast.error("Não foi possível abrir a foto do canhoto.");
+      return;
+    }
+    window.open(data.signedUrl, "_blank");
+  };
+
   const mudarStatusCarga = async (status: "em_rota" | "finalizada") => {
     if (!carga) return;
     if (status === "em_rota" && carga.status !== "carregada") {
@@ -380,7 +413,25 @@ function RotasTab({
       toast.error(friendlyDbError(error));
       return;
     }
-    toast.success(status === "em_rota" ? "Carga em rota" : "Carga finalizada");
+    // Envio automático do link ao marcar em rota (Fase 4): se o link já foi
+    // gerado nesta sessão, enfileira o WhatsApp do motorista. Sem link
+    // gerado, nada é enviado — o link é criado no cartão abaixo.
+    if (status === "em_rota" && linkParaEnvio) {
+      const { data } = await supabase.rpc("enfileirar_link_motorista", {
+        _carga_id: carga.id,
+        _mensagem: montarMensagemLinkMotorista(
+          linkParaEnvio.link,
+          carga.numero,
+          linkParaEnvio.motoristaNome,
+        ),
+      });
+      const r = data as unknown as { ok?: boolean; motivo?: string } | null;
+      if (r?.ok) toast.success("Link da viagem enviado ao motorista por WhatsApp.");
+      else if (r?.motivo === "ja_enviado") toast.success("Carga em rota (link já enviado antes).");
+      else toast.success("Carga em rota");
+    } else {
+      toast.success(status === "em_rota" ? "Carga em rota" : "Carga finalizada");
+    }
   };
 
   return (
@@ -450,6 +501,7 @@ function RotasTab({
         <p className="text-sm text-muted-foreground">Escolha uma carga para montar a rota.</p>
       ) : (
         <>
+          {carga && <LinkMotoristaCard carga={carga} onLinkGerado={setLinkParaEnvio} />}
           {entregas.length > 0 && (
             <RotaMap
               paradas={entregas.map((e) => ({
@@ -529,6 +581,16 @@ function RotasTab({
                     <Button variant="ghost" size="icon" onClick={() => openEdit(e)} title="Editar">
                       <Pencil className="h-4 w-4" />
                     </Button>
+                    {e.status === "concluida" && e.canhoto_path && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => verCanhoto(e)}
+                        title="Ver foto do canhoto"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                    )}
                     <Button variant="ghost" size="icon" onClick={() => remove(e)} title="Excluir">
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -633,6 +695,227 @@ function RotasTab({
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+// ---------------------------------------------------------------- Link do motorista (Fase 4)
+
+type ViagemRow = {
+  id: string;
+  carga_id: string;
+  motorista_id: string;
+  token_prefixo: string;
+  expira_em: string;
+  revogada: boolean;
+  enviado_em: string | null;
+  iniciado_em: string | null;
+  criado_em: string;
+};
+
+function LinkMotoristaCard({
+  carga,
+  onLinkGerado,
+}: {
+  carga: Carga;
+  onLinkGerado: (l: { link: string; motoristaNome: string } | null) => void;
+}) {
+  const [motoristaId, setMotoristaId] = useState("");
+  const [link, setLink] = useState<string | null>(null);
+  const [motoristaNome, setMotoristaNome] = useState("");
+  const [gerando, setGerando] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const [revogando, setRevogando] = useState(false);
+
+  const { data: motoristas = [] } = useQuery({
+    queryKey: ["motoristas-ativos-link"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("motoristas")
+        .select("id,nome,telefone")
+        .eq("ativo", true)
+        .order("nome", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as { id: string; nome: string; telefone: string | null }[];
+    },
+  });
+
+  const { data: viagem, refetch: refetchViagem } = useQuery({
+    queryKey: ["viagem", carga.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("viagens_motorista")
+        .select("*")
+        .eq("carga_id", carga.id)
+        .order("criado_em", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      return (data ?? null) as ViagemRow | null;
+    },
+  });
+
+  const viagemAtiva = viagem && !viagem.revogada && new Date(viagem.expira_em) > new Date();
+
+  const gerar = async () => {
+    const m = motoristas.find((x) => x.id === motoristaId);
+    if (!m) {
+      toast.error("Escolha um motorista.");
+      return;
+    }
+    if (!m.telefone) {
+      toast.error("Este motorista não tem telefone. Cadastre o WhatsApp dele na aba Motoristas.");
+      return;
+    }
+    setGerando(true);
+    const token = gerarTokenViagem();
+    const hash = await hashTokenViagem(token);
+    const { data, error } = await supabase.rpc("gerar_link_motorista", {
+      _carga_id: carga.id,
+      _motorista_id: m.id,
+      _token_hash: hash,
+      _dias_validade: 30,
+    });
+    setGerando(false);
+    if (error) {
+      toast.error(friendlyDbError(error));
+      return;
+    }
+    const r = data as unknown as { criado?: boolean } | null;
+    if (!r?.criado) {
+      toast.error("Já existe um link ativo para esta carga. Revogue-o para gerar um novo.");
+      refetchViagem();
+      return;
+    }
+    const url = montarLinkViagem(window.location.origin, token);
+    setLink(url);
+    setMotoristaNome(m.nome);
+    onLinkGerado({ link: url, motoristaNome: m.nome });
+    toast.success("Link gerado — copie agora: ele só aparece nesta tela.");
+    refetchViagem();
+  };
+
+  const enviar = async () => {
+    if (!link) return;
+    setEnviando(true);
+    const { data, error } = await supabase.rpc("enfileirar_link_motorista", {
+      _carga_id: carga.id,
+      _mensagem: montarMensagemLinkMotorista(link, carga.numero, motoristaNome),
+    });
+    setEnviando(false);
+    if (error) {
+      toast.error(friendlyDbError(error));
+      return;
+    }
+    const r = data as unknown as { ok?: boolean; motivo?: string } | null;
+    if (r?.ok) {
+      toast.success("Link enfileirado — o worker do servidor envia por WhatsApp.");
+      refetchViagem();
+    } else {
+      toast.error("Este link já foi enviado antes para esta carga.");
+    }
+  };
+
+  const revogar = async () => {
+    if (!confirm("Revogar o link atual? O motorista perde o acesso e será preciso gerar um novo."))
+      return;
+    setRevogando(true);
+    const { error } = await supabase.rpc("revogar_link_motorista", { _carga_id: carga.id });
+    setRevogando(false);
+    if (error) {
+      toast.error(friendlyDbError(error));
+      return;
+    }
+    setLink(null);
+    setMotoristaNome("");
+    onLinkGerado(null);
+    toast.success("Link revogado.");
+    refetchViagem();
+  };
+
+  const copiar = async () => {
+    if (!link) return;
+    try {
+      await navigator.clipboard.writeText(link);
+      toast.success("Link copiado.");
+    } catch {
+      toast.error("Não foi possível copiar. Selecione o link manualmente.");
+    }
+  };
+
+  return (
+    <Card className="p-4 space-y-3">
+      <h2 className="font-semibold flex items-center gap-2">
+        <Link2 className="h-5 w-5 text-primary" /> Link do motorista
+      </h2>
+      <p className="text-sm text-muted-foreground">
+        Gere o link da viagem e envie ao motorista por WhatsApp. Ele abre o link no celular, vê as
+        entregas na ordem e conclui cada uma com a foto do canhoto — sem login. O link vale 30 dias e
+        pode ser revogado a qualquer momento.
+      </p>
+      <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+        <div>
+          <Label>Motorista</Label>
+          <Select value={motoristaId} onValueChange={setMotoristaId}>
+            <SelectTrigger>
+              <SelectValue placeholder="Escolha o motorista da viagem" />
+            </SelectTrigger>
+            <SelectContent>
+              {motoristas.map((m) => (
+                <SelectItem key={m.id} value={m.id}>
+                  {m.nome}
+                  {m.telefone ? ` — ${formatarNumeroWhatsapp(m.telefone)}` : " — sem telefone"}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex gap-2 flex-wrap">
+          <Button onClick={gerar} disabled={gerando || !!viagemAtiva}>
+            {gerando ? "Gerando…" : "Gerar link"}
+          </Button>
+          {viagemAtiva && (
+            <Button variant="outline" onClick={revogar} disabled={revogando}>
+              <RotateCcw className="h-4 w-4 mr-1" />
+              {revogando ? "Revogando…" : "Revogar link"}
+            </Button>
+          )}
+        </div>
+      </div>
+      {link && (
+        <div className="space-y-2">
+          <div className="flex gap-2">
+            <Input value={link} readOnly onFocus={(e) => e.target.select()} />
+            <Button variant="outline" onClick={copiar} title="Copiar link">
+              <Copy className="h-4 w-4" />
+            </Button>
+          </div>
+          <Button onClick={enviar} disabled={enviando}>
+            <Send className="h-4 w-4 mr-1" />
+            {enviando ? "Enviando…" : "Enviar link por WhatsApp"}
+          </Button>
+          <p className="text-xs text-muted-foreground">
+            Guarde este link: por segurança, ele não aparece de novo depois que você sair da tela.
+            Se precisar, revogue e gere um novo.
+          </p>
+        </div>
+      )}
+      {!link && viagem && (
+        <p className="text-sm text-muted-foreground">
+          {viagemAtiva
+            ? `Link ativo (…${viagem.token_prefixo}) — válido até ${formatarExpiracao(viagem.expira_em)}` +
+              (viagem.enviado_em
+                ? ` · enviado por WhatsApp em ${formatarExpiracao(viagem.enviado_em)}`
+                : " · ainda não enviado por WhatsApp") +
+              (viagem.iniciado_em
+                ? ` · percurso iniciado em ${formatarExpiracao(viagem.iniciado_em)}`
+                : " · percurso ainda não iniciado") +
+              ". O link em claro não pode ser exibido de novo — revogue e gere um novo para reenviar."
+            : viagem.revogada
+              ? "O link anterior foi revogado. Gere um novo link acima."
+              : `O link anterior expirou em ${formatarExpiracao(viagem.expira_em)}. Gere um novo link acima.`}
+        </p>
+      )}
+    </Card>
   );
 }
 
