@@ -15,6 +15,13 @@
       "when": 1796122212122,
       "tag": "0001_remove_unrestricted_authenticated_whatsapp_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796985872944,
+      "tag": "0002_remove_public_whatsapp_pending_access",
+      "breakpoints": true
     }
   ]
 }
