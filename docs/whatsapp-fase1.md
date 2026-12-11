@@ -1,6 +1,6 @@
 # WhatsApp administrável — Fase 1
 
-Tela **WhatsApp** no sistema (menu lateral, só admin/especial):
+Tela **WhatsApp** no sistema (menu lateral, só admin):
 
 - **Contatos** — adicionar/editar/excluir e ativar/desativar os números que
   recebem o aviso de carga carregada (`destinatarios_whatsapp`). Número pode

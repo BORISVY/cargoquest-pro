@@ -19,17 +19,14 @@ export function AppSidebar({ profile, pendingCount = 0, notifCount = 0 }: Props)
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const isAdmin = profile.role === "admin";
-  const canEditCargas = profile.role === "admin" || profile.role === "especial";
 
   const items = [
     { url: "/app/cargas", label: "Cargas", icon: Truck },
     { url: "/app/calendario", label: "Calendário", icon: Calendar },
     { url: "/app/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { url: "/app/notificacoes", label: "Notificações", icon: Bell, badge: notifCount },
-    ...(canEditCargas ? [
-      { url: "/app/whatsapp", label: "WhatsApp", icon: MessageCircle },
-    ] : []),
     ...(isAdmin ? [
+      { url: "/app/whatsapp", label: "WhatsApp", icon: MessageCircle },
       { url: "/app/feriados", label: "Feriados", icon: CalendarDays },
       { url: "/app/usuarios", label: "Usuários", icon: Users, badge: pendingCount },
       { url: "/app/auditoria", label: "Auditoria", icon: ShieldCheck },

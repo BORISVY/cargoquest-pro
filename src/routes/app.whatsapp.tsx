@@ -67,13 +67,13 @@ type Notificacao = {
 };
 
 function WhatsappPage() {
-  const { profile, canEditCargas } = useAuth();
+  const { profile, isAdmin } = useAuth();
 
   if (!profile) return null;
-  if (!canEditCargas) {
+  if (!isAdmin) {
     return (
       <div className="p-6 text-muted-foreground">
-        Acesso restrito a administradores e usuários especiais.
+        Acesso restrito a administradores.
       </div>
     );
   }
