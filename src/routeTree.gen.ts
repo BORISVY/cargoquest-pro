@@ -22,6 +22,7 @@ import { Route as AppDashboardRouteImport } from './routes/app.dashboard'
 import { Route as AppFeriadosRouteImport } from './routes/app.feriados'
 import { Route as AppNotificacoesRouteImport } from './routes/app.notificacoes'
 import { Route as AppUsuariosRouteImport } from './routes/app.usuarios'
+import { Route as AppWhatsappRouteImport } from './routes/app.whatsapp'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -88,6 +89,11 @@ const AppUsuariosRoute = AppUsuariosRouteImport.update({
   path: '/usuarios',
   getParentRoute: () => AppRoute,
 } as any)
+const AppWhatsappRoute = AppWhatsappRouteImport.update({
+  id: '/whatsapp',
+  path: '/whatsapp',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -102,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/app/feriados': typeof AppFeriadosRoute
   '/app/notificacoes': typeof AppNotificacoesRoute
   '/app/usuarios': typeof AppUsuariosRoute
+  '/app/whatsapp': typeof AppWhatsappRoute
   '/app/': typeof AppIndexRoute
 }
 export interface FileRoutesByTo {
@@ -116,6 +123,7 @@ export interface FileRoutesByTo {
   '/app/feriados': typeof AppFeriadosRoute
   '/app/notificacoes': typeof AppNotificacoesRoute
   '/app/usuarios': typeof AppUsuariosRoute
+  '/app/whatsapp': typeof AppWhatsappRoute
   '/app': typeof AppIndexRoute
 }
 export interface FileRoutesById {
@@ -132,6 +140,7 @@ export interface FileRoutesById {
   '/app/feriados': typeof AppFeriadosRoute
   '/app/notificacoes': typeof AppNotificacoesRoute
   '/app/usuarios': typeof AppUsuariosRoute
+  '/app/whatsapp': typeof AppWhatsappRoute
   '/app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
@@ -149,6 +158,7 @@ export interface FileRouteTypes {
     | '/app/feriados'
     | '/app/notificacoes'
     | '/app/usuarios'
+    | '/app/whatsapp'
     | '/app/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -163,6 +173,7 @@ export interface FileRouteTypes {
     | '/app/feriados'
     | '/app/notificacoes'
     | '/app/usuarios'
+    | '/app/whatsapp'
     | '/app'
   id:
     | '__root__'
@@ -178,6 +189,7 @@ export interface FileRouteTypes {
     | '/app/feriados'
     | '/app/notificacoes'
     | '/app/usuarios'
+    | '/app/whatsapp'
     | '/app/'
   fileRoutesById: FileRoutesById
 }
@@ -282,6 +294,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppUsuariosRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/whatsapp': {
+      id: '/app/whatsapp'
+      path: '/whatsapp'
+      fullPath: '/app/whatsapp'
+      preLoaderRoute: typeof AppWhatsappRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -293,6 +312,7 @@ interface AppRouteChildren {
   AppFeriadosRoute: typeof AppFeriadosRoute
   AppNotificacoesRoute: typeof AppNotificacoesRoute
   AppUsuariosRoute: typeof AppUsuariosRoute
+  AppWhatsappRoute: typeof AppWhatsappRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
@@ -304,6 +324,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppFeriadosRoute: AppFeriadosRoute,
   AppNotificacoesRoute: AppNotificacoesRoute,
   AppUsuariosRoute: AppUsuariosRoute,
+  AppWhatsappRoute: AppWhatsappRoute,
   AppIndexRoute: AppIndexRoute,
 }
 

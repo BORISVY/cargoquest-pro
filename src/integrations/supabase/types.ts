@@ -213,7 +213,9 @@ export type Database = {
           criado_em: string
           enviado_em: string | null
           erro: string | null
+          evento: string
           id: string
+          mensagem: string | null
           metragem_cubica: number | null
           motorista: string | null
           numero: string
@@ -226,7 +228,9 @@ export type Database = {
           criado_em?: string
           enviado_em?: string | null
           erro?: string | null
+          evento?: string
           id?: string
+          mensagem?: string | null
           metragem_cubica?: number | null
           motorista?: string | null
           numero: string
@@ -238,7 +242,9 @@ export type Database = {
           criado_em?: string
           enviado_em?: string | null
           erro?: string | null
+          evento?: string
           id?: string
+          mensagem?: string | null
           metragem_cubica?: number | null
           motorista?: string | null
           numero?: string
@@ -339,6 +345,31 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      whatsapp_templates: {
+        Row: {
+          atualizado_em: string
+          atualizado_por: string | null
+          chave: string
+          texto: string
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          chave: string
+          texto: string
+          titulo: string
+        }
+        Update: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          chave?: string
+          texto?: string
+          titulo?: string
         }
         Relationships: []
       }
