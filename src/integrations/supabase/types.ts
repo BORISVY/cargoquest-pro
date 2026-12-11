@@ -348,6 +348,152 @@ export type Database = {
         }
         Relationships: []
       }
+      entregas: {
+        Row: {
+          atualizado_em: string
+          carga_id: string
+          canhoto_path: string | null
+          cidade: string | null
+          cliente: string
+          conclusao_latitude: number | null
+          conclusao_longitude: number | null
+          concluida_em: string | null
+          contato_whatsapp: string | null
+          criado_em: string
+          distancia_km: number | null
+          endereco: string
+          estado: string | null
+          id: string
+          latitude: number | null
+          longitude: number | null
+          observacoes: string | null
+          ordem: number
+          status: string
+          tempo_minutos: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          carga_id: string
+          canhoto_path?: string | null
+          cidade?: string | null
+          cliente: string
+          conclusao_latitude?: number | null
+          conclusao_longitude?: number | null
+          concluida_em?: string | null
+          contato_whatsapp?: string | null
+          criado_em?: string
+          distancia_km?: number | null
+          endereco: string
+          estado?: string | null
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          observacoes?: string | null
+          ordem: number
+          status?: string
+          tempo_minutos?: number | null
+        }
+        Update: {
+          atualizado_em?: string
+          carga_id?: string
+          canhoto_path?: string | null
+          cidade?: string | null
+          cliente?: string
+          conclusao_latitude?: number | null
+          conclusao_longitude?: number | null
+          concluida_em?: string | null
+          contato_whatsapp?: string | null
+          criado_em?: string
+          distancia_km?: number | null
+          endereco?: string
+          estado?: string | null
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          observacoes?: string | null
+          ordem?: number
+          status?: string
+          tempo_minutos?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entregas_carga_id_fkey"
+            columns: ["carga_id"]
+            isOneToOne: false
+            referencedRelation: "cargas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      motoristas: {
+        Row: {
+          ativo: boolean
+          atualizado_em: string
+          criado_em: string
+          id: string
+          nome: string
+          telefone: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          atualizado_em?: string
+          criado_em?: string
+          id?: string
+          nome: string
+          telefone?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          atualizado_em?: string
+          criado_em?: string
+          id?: string
+          nome?: string
+          telefone?: string | null
+        }
+        Relationships: []
+      }
+      user_feature_permissions: {
+        Row: {
+          feature: string
+          granted_at: string
+          granted_by: string | null
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          feature: string
+          granted_at?: string
+          granted_by?: string | null
+          id?: string
+          user_id: string
+        }
+        Update: {
+          feature?: string
+          granted_at?: string
+          granted_by?: string | null
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_feature_permissions_granted_by_fkey"
+            columns: ["granted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_feature_permissions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       whatsapp_templates: {
         Row: {
           atualizado_em: string
@@ -379,6 +525,10 @@ export type Database = {
     }
     Functions: {
       can_edit_cargas: { Args: { _user_id: string }; Returns: boolean }
+      has_feature_permission: {
+        Args: { _feature: string; _user_id: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -399,7 +549,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "especial" | "padrao"
-      carga_status: "aberta" | "fechada" | "carregada"
+      carga_status: "aberta" | "fechada" | "carregada" | "em_rota" | "finalizada"
       user_status: "pendente" | "aprovado" | "rejeitado"
     }
     CompositeTypes: {
@@ -529,7 +679,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "especial", "padrao"],
-      carga_status: ["aberta", "fechada", "carregada"],
+      carga_status: ["aberta", "fechada", "carregada", "em_rota", "finalizada"],
       user_status: ["pendente", "aprovado", "rejeitado"],
     },
   },

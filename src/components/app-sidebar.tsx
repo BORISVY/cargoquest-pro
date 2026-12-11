@@ -1,5 +1,17 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { Truck, Calendar, LayoutDashboard, Users, ShieldCheck, Bell, LogOut, CalendarDays, MessageCircle } from "lucide-react";
+import {
+  Truck,
+  Calendar,
+  LayoutDashboard,
+  Users,
+  ShieldCheck,
+  Bell,
+  LogOut,
+  CalendarDays,
+  MessageCircle,
+  Route,
+  KeyRound,
+} from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent,
   SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar,
@@ -10,9 +22,20 @@ import { Badge } from "@/components/ui/badge";
 import { OnlineUsers } from "@/components/online-users";
 import type { AppProfile } from "@/lib/auth";
 
-interface Props { profile: AppProfile; pendingCount?: number; notifCount?: number }
+interface Props {
+  profile: AppProfile;
+  pendingCount?: number;
+  notifCount?: number;
+  /** Permissão individual 'entregas_rotas' do usuário logado. */
+  canAccessEntregas?: boolean;
+}
 
-export function AppSidebar({ profile, pendingCount = 0, notifCount = 0 }: Props) {
+export function AppSidebar({
+  profile,
+  pendingCount = 0,
+  notifCount = 0,
+  canAccessEntregas = false,
+}: Props) {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const pathname = useRouterState({ select: s => s.location.pathname });
@@ -25,12 +48,20 @@ export function AppSidebar({ profile, pendingCount = 0, notifCount = 0 }: Props)
     { url: "/app/calendario", label: "Calendário", icon: Calendar },
     { url: "/app/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { url: "/app/notificacoes", label: "Notificações", icon: Bell, badge: notifCount },
-    ...(isAdmin ? [
-      { url: "/app/whatsapp", label: "WhatsApp", icon: MessageCircle },
-      { url: "/app/feriados", label: "Feriados", icon: CalendarDays },
-      { url: "/app/usuarios", label: "Usuários", icon: Users, badge: pendingCount },
-      { url: "/app/auditoria", label: "Auditoria", icon: ShieldCheck },
-    ] : []),
+    // Entregas e rotas: permissão INDIVIDUAL, não papel — só aparece para
+    // quem recebeu a concessão 'entregas_rotas' (qualquer papel).
+    ...(canAccessEntregas
+      ? [{ url: "/app/entregas", label: "Entregas e rotas", icon: Route }]
+      : []),
+    ...(isAdmin
+      ? [
+          { url: "/app/whatsapp", label: "WhatsApp", icon: MessageCircle },
+          { url: "/app/permissoes", label: "Permissões", icon: KeyRound },
+          { url: "/app/feriados", label: "Feriados", icon: CalendarDays },
+          { url: "/app/usuarios", label: "Usuários", icon: Users, badge: pendingCount },
+          { url: "/app/auditoria", label: "Auditoria", icon: ShieldCheck },
+        ]
+      : []),
   ];
 
   const logout = async () => {

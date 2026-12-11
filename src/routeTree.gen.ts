@@ -19,8 +19,10 @@ import { Route as AppAuditoriaRouteImport } from './routes/app.auditoria'
 import { Route as AppCalendarioRouteImport } from './routes/app.calendario'
 import { Route as AppCargasRouteImport } from './routes/app.cargas'
 import { Route as AppDashboardRouteImport } from './routes/app.dashboard'
+import { Route as AppEntregasRouteImport } from './routes/app.entregas'
 import { Route as AppFeriadosRouteImport } from './routes/app.feriados'
 import { Route as AppNotificacoesRouteImport } from './routes/app.notificacoes'
+import { Route as AppPermissoesRouteImport } from './routes/app.permissoes'
 import { Route as AppUsuariosRouteImport } from './routes/app.usuarios'
 import { Route as AppWhatsappRouteImport } from './routes/app.whatsapp'
 
@@ -74,6 +76,11 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
+const AppEntregasRoute = AppEntregasRouteImport.update({
+  id: '/entregas',
+  path: '/entregas',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppFeriadosRoute = AppFeriadosRouteImport.update({
   id: '/feriados',
   path: '/feriados',
@@ -82,6 +89,11 @@ const AppFeriadosRoute = AppFeriadosRouteImport.update({
 const AppNotificacoesRoute = AppNotificacoesRouteImport.update({
   id: '/notificacoes',
   path: '/notificacoes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPermissoesRoute = AppPermissoesRouteImport.update({
+  id: '/permissoes',
+  path: '/permissoes',
   getParentRoute: () => AppRoute,
 } as any)
 const AppUsuariosRoute = AppUsuariosRouteImport.update({
@@ -105,8 +117,10 @@ export interface FileRoutesByFullPath {
   '/app/calendario': typeof AppCalendarioRoute
   '/app/cargas': typeof AppCargasRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/entregas': typeof AppEntregasRoute
   '/app/feriados': typeof AppFeriadosRoute
   '/app/notificacoes': typeof AppNotificacoesRoute
+  '/app/permissoes': typeof AppPermissoesRoute
   '/app/usuarios': typeof AppUsuariosRoute
   '/app/whatsapp': typeof AppWhatsappRoute
   '/app/': typeof AppIndexRoute
@@ -120,8 +134,10 @@ export interface FileRoutesByTo {
   '/app/calendario': typeof AppCalendarioRoute
   '/app/cargas': typeof AppCargasRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/entregas': typeof AppEntregasRoute
   '/app/feriados': typeof AppFeriadosRoute
   '/app/notificacoes': typeof AppNotificacoesRoute
+  '/app/permissoes': typeof AppPermissoesRoute
   '/app/usuarios': typeof AppUsuariosRoute
   '/app/whatsapp': typeof AppWhatsappRoute
   '/app': typeof AppIndexRoute
@@ -137,8 +153,10 @@ export interface FileRoutesById {
   '/app/calendario': typeof AppCalendarioRoute
   '/app/cargas': typeof AppCargasRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/entregas': typeof AppEntregasRoute
   '/app/feriados': typeof AppFeriadosRoute
   '/app/notificacoes': typeof AppNotificacoesRoute
+  '/app/permissoes': typeof AppPermissoesRoute
   '/app/usuarios': typeof AppUsuariosRoute
   '/app/whatsapp': typeof AppWhatsappRoute
   '/app/': typeof AppIndexRoute
@@ -155,8 +173,10 @@ export interface FileRouteTypes {
     | '/app/calendario'
     | '/app/cargas'
     | '/app/dashboard'
+    | '/app/entregas'
     | '/app/feriados'
     | '/app/notificacoes'
+    | '/app/permissoes'
     | '/app/usuarios'
     | '/app/whatsapp'
     | '/app/'
@@ -170,8 +190,10 @@ export interface FileRouteTypes {
     | '/app/calendario'
     | '/app/cargas'
     | '/app/dashboard'
+    | '/app/entregas'
     | '/app/feriados'
     | '/app/notificacoes'
+    | '/app/permissoes'
     | '/app/usuarios'
     | '/app/whatsapp'
     | '/app'
@@ -186,8 +208,10 @@ export interface FileRouteTypes {
     | '/app/calendario'
     | '/app/cargas'
     | '/app/dashboard'
+    | '/app/entregas'
     | '/app/feriados'
     | '/app/notificacoes'
+    | '/app/permissoes'
     | '/app/usuarios'
     | '/app/whatsapp'
     | '/app/'
@@ -273,6 +297,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/entregas': {
+      id: '/app/entregas'
+      path: '/entregas'
+      fullPath: '/app/entregas'
+      preLoaderRoute: typeof AppEntregasRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/feriados': {
       id: '/app/feriados'
       path: '/feriados'
@@ -285,6 +316,13 @@ declare module '@tanstack/react-router' {
       path: '/notificacoes'
       fullPath: '/app/notificacoes'
       preLoaderRoute: typeof AppNotificacoesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/permissoes': {
+      id: '/app/permissoes'
+      path: '/permissoes'
+      fullPath: '/app/permissoes'
+      preLoaderRoute: typeof AppPermissoesRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/usuarios': {
@@ -309,8 +347,10 @@ interface AppRouteChildren {
   AppCalendarioRoute: typeof AppCalendarioRoute
   AppCargasRoute: typeof AppCargasRoute
   AppDashboardRoute: typeof AppDashboardRoute
+  AppEntregasRoute: typeof AppEntregasRoute
   AppFeriadosRoute: typeof AppFeriadosRoute
   AppNotificacoesRoute: typeof AppNotificacoesRoute
+  AppPermissoesRoute: typeof AppPermissoesRoute
   AppUsuariosRoute: typeof AppUsuariosRoute
   AppWhatsappRoute: typeof AppWhatsappRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -321,8 +361,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppCalendarioRoute: AppCalendarioRoute,
   AppCargasRoute: AppCargasRoute,
   AppDashboardRoute: AppDashboardRoute,
+  AppEntregasRoute: AppEntregasRoute,
   AppFeriadosRoute: AppFeriadosRoute,
   AppNotificacoesRoute: AppNotificacoesRoute,
+  AppPermissoesRoute: AppPermissoesRoute,
   AppUsuariosRoute: AppUsuariosRoute,
   AppWhatsappRoute: AppWhatsappRoute,
   AppIndexRoute: AppIndexRoute,

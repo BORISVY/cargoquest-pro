@@ -14,7 +14,7 @@ export const Route = createFileRoute("/app")({
 
 function AppLayout() {
   const navigate = useNavigate();
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, canAccessEntregas } = useAuth();
   const qc = useQueryClient();
 
   useEffect(() => {
@@ -90,7 +90,12 @@ function AppLayout() {
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
-        <AppSidebar profile={profile} pendingCount={pendingQ.data} notifCount={notifQ.data} />
+        <AppSidebar
+          profile={profile}
+          pendingCount={pendingQ.data}
+          notifCount={notifQ.data}
+          canAccessEntregas={canAccessEntregas}
+        />
         <div className="flex-1 flex flex-col min-w-0">
           <header className="h-14 border-b bg-card flex items-center px-3 gap-2 sticky top-0 z-30">
             <SidebarTrigger />
